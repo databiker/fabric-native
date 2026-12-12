@@ -10,7 +10,7 @@ For example, if a late update can overwrite a newer Silver customer record, trac
 
 Make the [review-fabric folder](.github/skills/review-fabric) available as a skill in your approved work environment. Include its five references. Give your agent read access to the requested branch through a local checkout or an approved repository integration. The skill works on its own.
 
-> Use review-fabric to review Nexus on branch develop.
+> Use review-fabric to review ../target-repo on branch develop.
 
 The agent verifies the branch and commit, traces a business outcome through the product and workshop, and decides which improvements can start. If it cannot verify the revision it stops. The review runs without scripts, ticketing access or changes to the target.
 
