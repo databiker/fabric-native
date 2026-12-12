@@ -1,51 +1,40 @@
 # Fabric Native
 
-Point an approved coding agent at a local Fabric checkout. Get an architecture map, a recommendation on what to fix first, and a proposed engineering backlog with evidence and acceptance tests.
+Review a Microsoft Fabric repository and the workshop agents use to change it. Trace one business outcome through data, automation and release checks. Decide what to fix first, what to simplify and which safeguards to keep.
 
-[See Sol’s report](experiments/005/report.md) · [Read the backlog](experiments/005/backlog.md) · [Compare with the hidden answer key](experiments/005/README.md)
+## Start a review
 
-## Run your first review
-
-Keep Fabric Native and the target in separate folders. From Fabric Native, use Python 3.10+ and choose a new private output directory outside both checkouts.
+Open a trusted copy of Fabric Native alongside the target checkout in your approved work environment. From Fabric Native, using Python 3.10 or later, run
 
 ```sh
-python -I -B tools/audit.py "../target-repo" --prepare "../first-review"
+python -I -B tools/inventory.py ../target-repo --prepare ../private-review
 ```
 
-1. The command writes `inventory.json` and `instructions.md` and prints a prompt. It reads files locally without executing the target or contacting a service.
-2. Give that prompt to your approved coding agent with access to the target and review folder. The agent reads source files, traces a change and a failure, checks which safeguards exist, and writes two documents. The command alone does not launch an agent.
-3. Open **report.md** for the recommendation, diagram, evidence and unknowns. Open **backlog.md** for ordered work items, suggested owners, dependencies, tests and rollback conditions. Verify the top finding with the owner before scheduling work. No tickets are filed and no code is changed.
+Paste the printed prompt into your coding agent. The command creates a new folder outside both checkouts with a small inventory. The agent writes phase notes, **report.md** with evidence and a recommendation, and **backlog.md** with ordered changes and acceptance tests. Keep these private. The review is read-only and cannot establish live workspace behavior.
 
-Keep private paths, code, findings and prompts inside your approved environment. To skip the scanner, give the agent just the [instructions](.github/skills/review-fabric/SKILL.md) and target. That is how we ran the [blind trial](experiments/005/README.md).
+For a focused question, point the agent at [review-fabric](.github/skills/review-fabric/SKILL.md) directly. The whole skill folder is portable. The inventory tool is optional.
 
-## What the review covers
+> Review ../target-repo using review-fabric. Does the Silver customer dimension handle late updates correctly? Return findings inline.
 
-| Audit | Question | Details |
-| --- | --- | --- |
-| Architecture | Which artifact owns each decision? | [Trace a change](docs/compare.md) and [check decision owners](docs/decisions.md#decision-register) |
-| Workshop | What can an agent safely stop doing? | [Compare skills](docs/review.md#skill-overlap-audit) |
-| Validation | Would the checks prevent a bad release? | [Test a defect](docs/review.md#validation-audit) |
-| Experiments | Would less guidance work as well? | [Run a blind comparison](docs/review.md#experiment-baseline) |
+## Large repositories
 
-The review covers repository evidence. For deployed configuration, access and operational signals, consider [Fabric Architecture Review](https://github.com/microsoft/fabric-architecture-review) separately. See [when to reuse existing tools](docs/review.md#related-projects).
-
-## What we learned
-
-In the [Sol trial](experiments/004/README.md), all four solutions passed all 15 common cases. Two removed an existing customer absent from the incoming data. Two kept a duplicate spelling of another customer. The data owner needs to decide what absence means before an agent changes write behavior.
-
-Earlier experiments cover [duplicate registration](experiments/001/README.md), [Silver authoring guidance](experiments/002/README.md) and [a project-only baseline](experiments/003/README.md).
-
-## Run it locally
-
-The [synthetic example](work-orders/001.md) uses two [Bronze shortcuts](fabric/Bronze.Lakehouse/shortcuts.metadata.json), [shared SQL](silver/transformations), and [one notebook](fabric/ExecuteSilver.Notebook/notebook-content.py). Run these commands in a trusted checkout.
+Start with counts and the eight largest folders. Narrow the scope, then request paths or static references in pages of 20 (maximum 50).
 
 ```sh
-python demo.py
-python -m unittest -v
-python -I -B tools/validation_audit.py
-python build.py
+python -I -B tools/inventory.py ../target-repo --scope engineering --list --kind notebook
+python -I -B tools/inventory.py ../target-repo --links --offset 0
 ```
 
-The demo saves both passes under `runs/`. The audit injects five defects into temporary copies. The build packages the notebook under `dist/`. Local checks use SQLite. [Sandbox instructions](docs/sandbox.md) cover the remaining Fabric checks.
+Use the returned `next` value for the next offset. Links cover top-level pipeline notebook activities by logical ID and report models by relative path within scope. A null match needs investigation. Inspect source for dynamic dependencies. Paging limits tool output. For long reviews, start a fresh session with the phase notes.
 
-[Successful run](examples/success/manifest.json) · [Rejected run](examples/rejected/manifest.json) · [Shortcut comparison](docs/review.md#compare-two-shortcut-files) · [PR checklist](.github/pull_request_template.md)
+## Test it
+
+Run `python -m unittest discover -s tests -v` for local checks. To try the synthetic Northwind Harbor audit with Git installed, run
+
+```sh
+python evaluations/northwind-harbor/replay.py ../harbor-trial
+```
+
+Follow the printed instructions in a fresh session. Score the output afterward using the [answer key](evaluations/northwind-harbor/key.md).
+
+[Earlier experiments, Silver example and retired tools](https://github.com/databiker/fabric-native/tree/archive/before-portable-review) · [Original Harbor review](https://github.com/databiker/fabric-native/tree/2f2dcd62ef595398e673c43f23d96b74a7a5810f/experiments/005)
