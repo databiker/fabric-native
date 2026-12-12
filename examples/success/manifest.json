@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "engine": "SQLite 3.53.1",
+  "passes": [
+    {
+      "customer": 2,
+      "subscription": 3
+    },
+    {
+      "customer": 2,
+      "subscription": 3
+    }
+  ],
+  "files": {
+    "demo.py": "29121362fb2f5a85db7adff8e7602aae7c868162ee8880ce19744a858aaf0433",
+    "silver/shared/runtime.py": "75a8f07a8ab03a14d81231b53004dc4328761881abca1e4e857def166d7f4942",
+    "silver/transformations/subscription.sql": "85c78e0184d0cf5612c8388e0864102e1bae109aaa943dfe3bb5ee03e3ffd0bb",
+    "silver/transformations/customer.sql": "873af790129030171aa860fcf33ce3283e96a06e908e6fa8b203dae7cef8de3b",
+    "fabric/ExecuteSilver.Notebook/notebook-content.py": "36ee68c9ab0dd3bd61d3e8b0cb6765a438d8d12868d572b392c734f600602f27",
+    "fabric/Bronze.Lakehouse/shortcuts.metadata.json": "2da9e8fe981daa8ee3762e6bce67b97cc1ff85a456c2a38a4d568e73b8aa4db2",
+    "work-orders/001.md": "afaf8a154a53fffa53e270d09ef4a19f6a874ee883c9909bed69cae66828cb5a",
+    "fixtures/customers.csv": "8bc6e4c28ec206bff741958aba698f1c450819efe4ec8285c79ebbc362095877",
+    "fixtures/subscriptions.csv": "e416c3909625effb7d8ad0207002eef7a1ff437f70c4bf56e2fb5bbd53f3f52c"
+  },
+  "revision": "82109ca46822bd6067a44cf48cf5c02fab3636d0",
+  "identical_retry": true
+}

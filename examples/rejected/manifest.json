@@ -1,0 +1,18 @@
+{
+  "status": "failed",
+  "engine": "SQLite 3.53.1",
+  "passes": [],
+  "files": {
+    "demo.py": "29121362fb2f5a85db7adff8e7602aae7c868162ee8880ce19744a858aaf0433",
+    "silver/transformations/customer.sql": "873af790129030171aa860fcf33ce3283e96a06e908e6fa8b203dae7cef8de3b",
+    "silver/transformations/subscription.sql": "85c78e0184d0cf5612c8388e0864102e1bae109aaa943dfe3bb5ee03e3ffd0bb",
+    "silver/shared/runtime.py": "75a8f07a8ab03a14d81231b53004dc4328761881abca1e4e857def166d7f4942",
+    "fabric/Bronze.Lakehouse/shortcuts.metadata.json": "2da9e8fe981daa8ee3762e6bce67b97cc1ff85a456c2a38a4d568e73b8aa4db2",
+    "fabric/ExecuteSilver.Notebook/notebook-content.py": "36ee68c9ab0dd3bd61d3e8b0cb6765a438d8d12868d572b392c734f600602f27",
+    "work-orders/001.md": "afaf8a154a53fffa53e270d09ef4a19f6a874ee883c9909bed69cae66828cb5a",
+    "fixtures/subscriptions.csv": "eeea6db81a65d0047ff8e08d5081b542fd996c2486852c8cbe2f11d432a6f7da",
+    "fixtures/customers.csv": "8bc6e4c28ec206bff741958aba698f1c450819efe4ec8285c79ebbc362095877"
+  },
+  "revision": null,
+  "error": "subscription: orphan"
+}
