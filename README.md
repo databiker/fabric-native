@@ -1,10 +1,23 @@
 # Fabric Native
 
-**Can an agent add a Silver entity without adding another notebook or building a transformation language?**
+A public reference for deciding what belongs in Fabric, what belongs in shared code and what an agent can author directly.
+
+**[Read the decisions](docs/decisions.md) · [Compare your repository](docs/compare.md) · [Run the example](#run-it-locally)**
+
+| Decision | Starting point | Evidence |
+| --- | --- | --- |
+| Bronze | Edit native shortcut definitions directly | Sample metadata with fictional IDs |
+| Silver | Write business rules in SQL and share validation and writes | Local SQL tests and replay. Spark execution still needs a sandbox |
+| Configuration | Keep settings that change at runtime | Design guidance with trade-offs |
+| Gold, models and orchestration | Start with native definitions | Proposals for further trials |
+
+Use the comparison guide inside your own environment. Keep private implementation details and findings there. Only public sources and synthetic examples belong here.
+
+## Can one notebook serve two entities?
 
 Follow [work order 001](work-orders/001.md) through two Bronze shortcuts, two SQL files and one shared Silver notebook. The example keeps the newest customer name when an older event arrives late. A subscription without a matching customer stops the batch.
 
-[Architecture decisions](docs/decisions.md) · [Successful run](examples/success/manifest.json) · [Rejected run](examples/rejected/manifest.json) · [Fabric setup](docs/sandbox.md)
+[Successful run](examples/success/manifest.json) · [Rejected run](examples/rejected/manifest.json) · [Fabric setup](docs/sandbox.md)
 
 ## Run it locally
 

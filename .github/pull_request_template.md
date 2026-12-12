@@ -1,6 +1,6 @@
 ## Work order and decision
 
-Link the request and explain which asset was reused or added.
+Link a public request and explain which asset was reused or added. Use only public sources and synthetic evidence. Keep internal comparisons, tenant identifiers and logs out of this repository.
 
 ## Checks
 
