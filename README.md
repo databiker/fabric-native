@@ -12,19 +12,21 @@ Make the [review-fabric folder](.github/skills/review-fabric) available as a ski
 
 > Use review-fabric to review ../target-repo on branch develop.
 
-The agent verifies the branch and commit, traces a business outcome through the product and workshop, and decides which improvements can start. If it cannot verify the revision it stops. The review runs without scripts, ticketing access or changes to the target.
+The agent verifies the branch and commit, then [reviews the workshop document by document](.github/skills/review-fabric/references/workshop.md). It follows the most consequential questions into the implementation and release checks. If it cannot verify the revision it stops. The review runs without scripts, ticketing access or changes to the target.
 
 ## What you get
 
-- **report.md** gives a recommendation, the first task an agent can take, evidence and gaps in coverage.
-- **backlog.md** groups findings into Azure Boards work items. A single Task can stand alone. Add a User Story, Feature or Epic only when grouping helps coordinate delivery.
-- **backlog.json** carries the same [work orders](.github/skills/review-fabric/references/ado-work-orders.md) for another agent. Local IDs connect evidence, parents and dependencies. Map these proposals to your project's process before import.
+Expect a short explanation of what matters most, the evidence behind it and what would change the recommendation. A coverage list gives a judgment for each reviewed document and identifies anything still unread. For long reviews, use the checkpoint to resume at the same commit.
 
-A **Ready** Task gives an agent a bounded outcome, constraints and an independent check. **Investigate** identifies missing evidence an agent can gather. **Blocked** names the prerequisite or decision that must come first. **Summary** groups work. The reviewer leaves implementation choices open and never creates tickets or executes fixes.
+For example, if a guide requires every contributor to follow a recovery procedure, the reviewer should trace the actual failure path. Would simpler recovery remove the need for those steps? What must remain available to the operator? A reading instruction alone cannot establish what an agent actually loaded.
 
-Results appear inline by default. To save files, add “Write the three deliverables to ../private-review” and provide an empty private folder outside both checkouts. Keep work data in the approved environment. Repository evidence alone cannot establish live workspace behavior.
+To focus on documentation, add “Review the workshop only.” To narrow the investigation further, name one document or ask a question.
 
-For a focused answer without the full backlog, add a question such as “Can a late update overwrite a newer Silver customer record, and would our checks catch it?”
+## When you want work orders
+
+Ask “Turn the finding about recovery into Azure Boards work orders.” The agent uses the [work order format](.github/skills/review-fabric/references/ado-work-orders.md) to produce backlog.md and backlog.json for the selected findings. It never creates tickets. Map local IDs and fields to your project's process before import.
+
+Results appear inline by default. To save report.md or requested backlogs, specify a private output folder outside both checkouts. Keep work data in the approved environment.
 
 ## Optional inventory for large repositories
 
@@ -43,14 +45,8 @@ python -I -B tools/inventory.py ../target-repo --links --offset 0
 
 Use the returned `next` value for the next offset. Links cover top-level pipeline notebook activities by logical ID and report models by relative path within scope. A null match needs investigation. Inspect source for dynamic dependencies. Paging limits tool output. For long reviews, carry forward a short summary of findings and remaining paths at the same commit.
 
-## Test it
+## Check a review
 
-Run `python -m unittest discover -s tests -v` for local checks. To try the synthetic Northwind Harbor audit with Git installed, run
-
-```sh
-python evaluations/northwind-harbor/replay.py ../harbor-trial
-```
-
-Follow the printed instructions in a fresh session. Score the output afterward using the [answer key](evaluations/northwind-harbor/key.md). Check that both backlogs match and that an agent given only the JSON can choose a first task, explain what must wait and describe how to prove success.
+Pick a recent change and follow the documents that governed it. Did the reviewer identify the decision each document affected, cite the relevant passage and notice any conflicting guidance? Check that every workshop document has a judgment or a stated gap before treating the review as complete.
 
 [Earlier experiments, Silver example and retired tools](https://github.com/databiker/fabric-native/tree/archive/before-portable-review) · [Original Harbor review](https://github.com/databiker/fabric-native/tree/2f2dcd62ef595398e673c43f23d96b74a7a5810f/experiments/005)

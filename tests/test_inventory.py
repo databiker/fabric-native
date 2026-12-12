@@ -41,8 +41,9 @@ class InventoryTests(unittest.TestCase):
     def test_private_output(self):
         out = self.work / 'review'
         prompt = self.cli('--prepare', out)
-        for text in ('SKILL.md', 'current branch', 'report.md', 'backlog.md', 'backlog.json'):
+        for text in ('SKILL.md', 'current branch', 'report.md'):
             self.assertIn(text, prompt)
+        self.assertNotIn('backlog', prompt)
         self.assertEqual(json.loads((out / 'summary.json').read_text()), json.loads(self.cli()))
         self.cli('--prepare', out, error=True)
         self.cli('--prepare', self.target / 'inside', error=True)
