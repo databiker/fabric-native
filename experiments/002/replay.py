@@ -25,7 +25,7 @@ def git(*args):
     return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=ROOT)
 
 
-def assess(folder, label):
+def assess(folder, label, patch=None):
     def run(*args, failure=False):
         p = subprocess.run([sys.executable, '-B', *args], cwd=folder, capture_output=True, text=True)
         check((p.returncode != 0) == failure, p.stderr or 'Unexpected success')
@@ -35,7 +35,7 @@ def assess(folder, label):
         dest = folder/file
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(git('show', BASE + ':' + file))
-    patch = HERE/(label + '.patch')
+    patch = patch or HERE/(label + '.patch')
     original = (folder/'test_demo.py').read_bytes()
     subprocess.run(['git', 'apply', '--whitespace=nowarn', str(patch)], cwd=folder, check=True)
     suite = ['-m', 'unittest', '-q', 'test_demo']

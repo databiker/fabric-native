@@ -21,6 +21,8 @@ The first command reviews this project. Replace the example path in the second c
 
 [Audit skill overlap](docs/review.md#skill-overlap-audit) across two local checkouts. In our [blind Silver trial](experiments/002/README.md), three producers independently wrote identical SQL. Only two test suites caught a deliberately broken version that hard-coded the sample answers.
 
+In the [four-way comparison](experiments/003/README.md), the project-only agent solved both tasks. The hardest difference to spot was which tests would catch a broken notebook when the local demo still passed.
+
 ## What the first review changed
 
 Our own Silver skill told the agent to register every new entity twice. Both runners needed the same execution order. We moved that list into their shared runtime, simplified the skill and tried adding one entity. **Three edited files became two.** The output rows, retry and rejection checks agreed. [Inspect the original finding and replay the comparison](experiments/001/README.md).

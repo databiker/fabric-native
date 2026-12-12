@@ -1,0 +1,71 @@
+diff --git a/docs/sandbox.md b/docs/sandbox.md
+index e4701b4..815b232 100644
+--- a/docs/sandbox.md
++++ b/docs/sandbox.md
+@@ -5,8 +5,8 @@ No tenant operations occur during the local demo. Use a disposable workspace and
+ 1. Create non-schema-enabled Bronze and Silver lakehouses in the same workspace. Prepare two synthetic Delta tables in a separate source lakehouse with the CSV headers and types from demo.py. Cust_id and sub_id are text. Use numeric event_id and ISO date strings. The sample assumes complete source snapshots.
+ 2. Inspect the native shortcut sample. The repeated 1 and 2 GUIDs are fictional. In the sandbox use real workspace and source lakehouse IDs and the two correct paths. Merge only the intended entries into the workspace's own tracked file. Preserve the workspace-generated item metadata. Review the whole diff and verify both shortcuts resolve under the intended identity. Never sync the sample over a populated lakehouse.
+ 3. Run python build.py. Upload the contents of dist/Files/fabric-native into Silver under Files/fabric-native, preserving directories. Stage only reviewed, trusted releases. The notebook executes the Python file there. Restrict write access accordingly. Git sync of a notebook alone will not copy these supporting files.
+-4. Import dist/ExecuteSilver.ipynb as a PySpark notebook. Attach Silver as the default lakehouse. Confirm the first cell is marked as a parameter cell. Verify that Bronze.customers and Bronze.subscriptions resolve to the test sources. Run with apply_changes set to False and check the two candidate counts against the local example. Review Files/fabric-native-runs for the run manifest.
+-5. Only in the disposable sandbox, set the Python boolean apply_changes to True and rerun. Compare silver_customer and silver_subscription with the expected rows and retry. Inspect table versions and the manifest. Each Delta merge commits separately. A failure after the first merge can leave a partial batch. Quiesce consumers and retry with the same inputs or restore the prior versions under the workspace recovery process.
++4. Import dist/ExecuteSilver.ipynb as a PySpark notebook. Attach Silver as the default lakehouse. Confirm the first cell is marked as a parameter cell. Verify that Bronze.customers and Bronze.subscriptions resolve to the test sources. Run with apply_changes set to False and check for 2 customers, 3 subscriptions and 2 plans with the sample fixtures. The plan dimension takes its distinct keys (PRO and STARTER) from the normalized subscription plan column. Review Files/fabric-native-runs for the run manifest.
++5. Only in the disposable sandbox, set the Python boolean apply_changes to True and rerun. Compare silver_customer, silver_subscription and silver_plan with the expected rows and retry. Inspect table versions and the manifest. Each Delta merge commits separately. A failure after the first merge can leave a partial batch. Quiesce consumers and retry with the same inputs or restore the prior versions under the workspace recovery process.
+ 6. Before production, add source snapshot isolation, schema drift and target key checks, immutable release references, failure alerting and a retention policy. Test real target mapping, permissions, partial recovery and model parity. The sample treats the default lakehouse as the write destination. Check that binding on every deployment.
+ 
+ ## What is saved
+diff --git a/silver/shared/runtime.py b/silver/shared/runtime.py
+index c062d85..832f979 100644
+--- a/silver/shared/runtime.py
++++ b/silver/shared/runtime.py
+@@ -2,8 +2,8 @@
+ import re
+ from uuid import UUID
+ 
+-# Execution order is shared. Customer must be available for the orphan check.
+-ENTITIES = ('customer', 'subscription')
++# Subscription checks need customer, and plan uses normalized subscriptions.
++ENTITIES = ('customer', 'subscription', 'plan')
+ 
+ 
+ def sources(entries):
+diff --git a/silver/transformations/plan.sql b/silver/transformations/plan.sql
+new file mode 100644
+index 0000000..e1dfe8d
+--- /dev/null
++++ b/silver/transformations/plan.sql
+@@ -0,0 +1,2 @@
++SELECT DISTINCT plan AS record_id
++FROM candidate_subscription
+diff --git a/test_demo.py b/test_demo.py
+index b44758f..272edf7 100644
+--- a/test_demo.py
++++ b/test_demo.py
+@@ -24,7 +24,10 @@ class TestSilver(unittest.TestCase):
+         self.assertEqual((a/'1-customer.csv').read_text().splitlines()[1:], ['C1,Mira Chen','C2,Sol Reyes'])
+         self.assertEqual((a/'1-subscription.csv').read_text().splitlines()[1:],
+                          ['S1,C1,PRO','S2,C1,STARTER','S3,C2,PRO'])
+-        for name in ('customer','subscription'):
++        self.assertEqual((a/'1-plan.csv').read_text().splitlines(), ['record_id', 'PRO', 'STARTER'])
++        counts = {'customer': 2, 'subscription': 3, 'plan': 2}
++        self.assertEqual(json.loads((a/'manifest.json').read_text())['passes'], [counts, counts])
++        for name in ('customer','subscription','plan'):
+             self.assertEqual((a/f'1-{name}.csv').read_bytes(), (a/f'2-{name}.csv').read_bytes())
+ 
+     def reject(self, file, row, reason):
+@@ -36,6 +39,16 @@ class TestSilver(unittest.TestCase):
+         self.assertEqual(json.loads((folder/'manifest.json').read_text())['status'], 'failed')
+         self.assertFalse(list(folder.glob('*.csv')))
+ 
++    def test_new_plan(self):
++        with (self.root/'fixtures/subscriptions.csv').open('a') as f:
++            f.write('S4,C1, Plus  \nS5,C2,PLUS\n')
++        folder = run(self.root)
++        self.assertEqual((folder/'1-plan.csv').read_text().splitlines(),
++                         ['record_id', 'PLUS', 'PRO', 'STARTER'])
++
++    def test_blank_plan(self):
++        self.reject('subscriptions.csv', 'S4,C1,   ', 'subscription: plan')
++
+     def test_orphan(self):
+         self.reject('subscriptions.csv','S4,C9,pro','orphan')
+ 

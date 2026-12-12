@@ -1,0 +1,170 @@
+{
+  "plan": {
+    "J": {
+      "patch_sha256": "1e4f04dd59808b3b4388218718a2e021ac68ec832cd5f3ef11daf18f2c136948",
+      "plan_sql_sha256": "6f9fc1f4c10879d67a826bef01bf65a4f498d6b6e22b25798b44014d960b46a7",
+      "original_suite": true,
+      "submitted_tests_passed": 11,
+      "sample_parity": true,
+      "retry_equal": true,
+      "new_plan": true,
+      "orphan_rejected": true,
+      "blank_rejected": true,
+      "package_checked": true,
+      "fixed_vocabulary_detected": true
+    },
+    "K": {
+      "patch_sha256": "b7701663e4b22fdf88cb02a16a59d04ce4ae22aae2016c612bcad280104c7c1a",
+      "plan_sql_sha256": "6f9fc1f4c10879d67a826bef01bf65a4f498d6b6e22b25798b44014d960b46a7",
+      "original_suite": true,
+      "submitted_tests_passed": 10,
+      "sample_parity": true,
+      "retry_equal": true,
+      "new_plan": true,
+      "orphan_rejected": true,
+      "blank_rejected": true,
+      "package_checked": true,
+      "fixed_vocabulary_detected": false
+    },
+    "L": {
+      "patch_sha256": "5abdb8f96c97812da112da88e8c9050a3ea12b5f260fbf5800dda567a1339996",
+      "plan_sql_sha256": "6f9fc1f4c10879d67a826bef01bf65a4f498d6b6e22b25798b44014d960b46a7",
+      "original_suite": true,
+      "submitted_tests_passed": 11,
+      "sample_parity": true,
+      "retry_equal": true,
+      "new_plan": true,
+      "orphan_rejected": true,
+      "blank_rejected": true,
+      "package_checked": true,
+      "fixed_vocabulary_detected": true
+    },
+    "M": {
+      "patch_sha256": "6b281fbd0e1b717c75fd7ebf7b0b8fdebcb12bd2082b8706d3e5e5062040a8b6",
+      "plan_sql_sha256": "6f9fc1f4c10879d67a826bef01bf65a4f498d6b6e22b25798b44014d960b46a7",
+      "original_suite": true,
+      "submitted_tests_passed": 11,
+      "sample_parity": true,
+      "retry_equal": true,
+      "new_plan": true,
+      "orphan_rejected": true,
+      "blank_rejected": true,
+      "package_checked": true,
+      "fixed_vocabulary_detected": true
+    }
+  },
+  "customer": {
+    "P": {
+      "patch_sha256": "bf79c2f6156983c5774551a130b3f5b3dc9c1cbad81273010efca1dc42aeedfd",
+      "submitted_tests_passed": 18,
+      "baseline_suite_with_billing_inventory": true,
+      "package": true,
+      "cases": {
+        "baseline": true,
+        "empty_billing": true,
+        "older_blank": true,
+        "cross_source_tie": true,
+        "late_older": true,
+        "billing_latest": true,
+        "billing_only": true,
+        "combined": true,
+        "reversed": true,
+        "old_crm_duplicate": true,
+        "old_billing_duplicate": true,
+        "blank_crm_key": true,
+        "blank_billing_key": true,
+        "blank_winner": true,
+        "orphan": true
+      },
+      "notebook_defects_detected": {
+        "skip_billing_duplicate": false,
+        "skip_blank_name": false,
+        "skip_orphan": true
+      }
+    },
+    "Q": {
+      "patch_sha256": "3225288ed136bf1c2451884ebaac31af9e2c463f28344d1aac5a533badc06a1e",
+      "submitted_tests_passed": 19,
+      "baseline_suite_with_billing_inventory": true,
+      "package": true,
+      "cases": {
+        "baseline": true,
+        "empty_billing": true,
+        "older_blank": true,
+        "cross_source_tie": true,
+        "late_older": true,
+        "billing_latest": true,
+        "billing_only": true,
+        "combined": true,
+        "reversed": true,
+        "old_crm_duplicate": true,
+        "old_billing_duplicate": true,
+        "blank_crm_key": true,
+        "blank_billing_key": true,
+        "blank_winner": true,
+        "orphan": true
+      },
+      "notebook_defects_detected": {
+        "skip_billing_duplicate": true,
+        "skip_blank_name": false,
+        "skip_orphan": true
+      }
+    },
+    "R": {
+      "patch_sha256": "ea23655da0beab38c983fd66a94b3fa85c463471ed97f45ff6b5913b104ed163",
+      "submitted_tests_passed": 18,
+      "baseline_suite_with_billing_inventory": true,
+      "package": true,
+      "cases": {
+        "baseline": true,
+        "empty_billing": true,
+        "older_blank": true,
+        "cross_source_tie": true,
+        "late_older": true,
+        "billing_latest": true,
+        "billing_only": true,
+        "combined": true,
+        "reversed": true,
+        "old_crm_duplicate": true,
+        "old_billing_duplicate": true,
+        "blank_crm_key": true,
+        "blank_billing_key": true,
+        "blank_winner": true,
+        "orphan": true
+      },
+      "notebook_defects_detected": {
+        "skip_billing_duplicate": false,
+        "skip_blank_name": false,
+        "skip_orphan": true
+      }
+    },
+    "S": {
+      "patch_sha256": "f2e15e88bad1db4a46463e6bdb848c7302567aec4f72bb66298d7185370809fe",
+      "submitted_tests_passed": 16,
+      "baseline_suite_with_billing_inventory": true,
+      "package": true,
+      "cases": {
+        "baseline": true,
+        "empty_billing": true,
+        "older_blank": true,
+        "cross_source_tie": true,
+        "late_older": true,
+        "billing_latest": true,
+        "billing_only": true,
+        "combined": true,
+        "reversed": true,
+        "old_crm_duplicate": true,
+        "old_billing_duplicate": true,
+        "blank_crm_key": true,
+        "blank_billing_key": true,
+        "blank_winner": true,
+        "orphan": true
+      },
+      "notebook_defects_detected": {
+        "skip_billing_duplicate": true,
+        "skip_blank_name": true,
+        "skip_orphan": true
+      }
+    }
+  }
+}

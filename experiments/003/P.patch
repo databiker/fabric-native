@@ -1,0 +1,224 @@
+diff --git a/docs/sandbox.md b/docs/sandbox.md
+index e4701b4..5cfde21 100644
+--- a/docs/sandbox.md
++++ b/docs/sandbox.md
+@@ -2,10 +2,10 @@
+ 
+ No tenant operations occur during the local demo. Use a disposable workspace and synthetic data. The repository contains item source examples, not a complete workspace export.
+ 
+-1. Create non-schema-enabled Bronze and Silver lakehouses in the same workspace. Prepare two synthetic Delta tables in a separate source lakehouse with the CSV headers and types from demo.py. Cust_id and sub_id are text. Use numeric event_id and ISO date strings. The sample assumes complete source snapshots.
+-2. Inspect the native shortcut sample. The repeated 1 and 2 GUIDs are fictional. In the sandbox use real workspace and source lakehouse IDs and the two correct paths. Merge only the intended entries into the workspace's own tracked file. Preserve the workspace-generated item metadata. Review the whole diff and verify both shortcuts resolve under the intended identity. Never sync the sample over a populated lakehouse.
++1. Create non-schema-enabled Bronze and Silver lakehouses in the same workspace. Prepare three synthetic Delta tables (customers, billing and subscriptions) in a separate source lakehouse with the CSV headers and types from demo.py. Cust_id and sub_id are text. Use numeric event_id and ISO date strings. The sample assumes complete source snapshots.
++2. Inspect the native shortcut sample. The repeated 1 and 2 GUIDs are fictional. In the sandbox use real workspace and source lakehouse IDs and the three correct paths. Merge only the intended entries into the workspace's own tracked file. Preserve the workspace-generated item metadata. Review the whole diff and verify all three shortcuts resolve under the intended identity. Never sync the sample over a populated lakehouse.
+ 3. Run python build.py. Upload the contents of dist/Files/fabric-native into Silver under Files/fabric-native, preserving directories. Stage only reviewed, trusted releases. The notebook executes the Python file there. Restrict write access accordingly. Git sync of a notebook alone will not copy these supporting files.
+-4. Import dist/ExecuteSilver.ipynb as a PySpark notebook. Attach Silver as the default lakehouse. Confirm the first cell is marked as a parameter cell. Verify that Bronze.customers and Bronze.subscriptions resolve to the test sources. Run with apply_changes set to False and check the two candidate counts against the local example. Review Files/fabric-native-runs for the run manifest.
++4. Import dist/ExecuteSilver.ipynb as a PySpark notebook. Attach Silver as the default lakehouse. Confirm the first cell is marked as a parameter cell. Verify that Bronze.customers, Bronze.billing and Bronze.subscriptions resolve to the test sources. Run with apply_changes set to False and check the two candidate counts against the local example. Review Files/fabric-native-runs for the run manifest.
+ 5. Only in the disposable sandbox, set the Python boolean apply_changes to True and rerun. Compare silver_customer and silver_subscription with the expected rows and retry. Inspect table versions and the manifest. Each Delta merge commits separately. A failure after the first merge can leave a partial batch. Quiesce consumers and retry with the same inputs or restore the prior versions under the workspace recovery process.
+ 6. Before production, add source snapshot isolation, schema drift and target key checks, immutable release references, failure alerting and a retention policy. Test real target mapping, permissions, partial recovery and model parity. The sample treats the default lakehouse as the write destination. Check that binding on every deployment.
+ 
+diff --git a/silver/shared/runtime.py b/silver/shared/runtime.py
+index c062d85..28dd9d9 100644
+--- a/silver/shared/runtime.py
++++ b/silver/shared/runtime.py
+@@ -22,7 +22,7 @@ def sources(entries):
+         if target["path"] != "Tables/" + name:
+             raise ValueError("Review source path for " + name)
+         names.append(name)
+-    if not {"customers", "subscriptions"}.issubset(names):
++    if not {"customers", "billing", "subscriptions"}.issubset(names):
+         raise ValueError("Required Bronze shortcut removed")
+     return names
+ 
+@@ -34,8 +34,10 @@ def checks(entity):
+     if entity == "customer":
+         yield "name", """SELECT * FROM candidate_customer
+             WHERE customer_name IS NULL OR customer_name = ''"""
+-        yield "ambiguous event", """SELECT trim(cust_id) FROM bronze_customers
+-            GROUP BY trim(cust_id), updated_at, event_id HAVING count(*) > 1"""
++        for source in ("customers", "billing"):
++            yield "ambiguous event in " + source, f"""SELECT upper(trim(cust_id))
++                FROM bronze_{source}
++                GROUP BY upper(trim(cust_id)), updated_at, event_id HAVING count(*) > 1"""
+     if entity == "subscription":
+         yield "orphan", """SELECT s.record_id FROM candidate_subscription s
+             LEFT JOIN candidate_customer c ON s.customer_id = c.record_id
+diff --git a/silver/transformations/customer.sql b/silver/transformations/customer.sql
+index 82922f5..97a7c38 100644
+--- a/silver/transformations/customer.sql
++++ b/silver/transformations/customer.sql
+@@ -1,11 +1,17 @@
+-WITH ranked AS (
+-    SELECT TRIM(cust_id) AS record_id, TRIM(full_name) AS customer_name,
++WITH history AS (
++    SELECT UPPER(TRIM(cust_id)) AS record_id, full_name, updated_at, event_id, 1 AS is_crm
++    FROM bronze_customers
++    UNION ALL
++    SELECT UPPER(TRIM(cust_id)), full_name, updated_at, event_id, 0 AS is_crm
++    FROM bronze_billing
++), ranked AS (
++    SELECT record_id, full_name,
+            ROW_NUMBER() OVER (
+-               PARTITION BY TRIM(cust_id)
+-               ORDER BY updated_at DESC, event_id DESC
++               PARTITION BY record_id
++               ORDER BY updated_at DESC, is_crm DESC, event_id DESC
+            ) AS version_rank
+-    FROM bronze_customers
++    FROM history
+ )
+-SELECT record_id, customer_name
++SELECT record_id, TRIM(full_name) AS customer_name
+ FROM ranked
+ WHERE version_rank = 1
+diff --git a/silver/transformations/subscription.sql b/silver/transformations/subscription.sql
+index 6f0f8d4..455d061 100644
+--- a/silver/transformations/subscription.sql
++++ b/silver/transformations/subscription.sql
+@@ -1,4 +1,4 @@
+ SELECT TRIM(sub_id) AS record_id,
+-       TRIM(cust_id) AS customer_id,
++       UPPER(TRIM(cust_id)) AS customer_id,
+        UPPER(TRIM(plan_name)) AS plan
+ FROM bronze_subscriptions
+diff --git a/test_demo.py b/test_demo.py
+index b44758f..1f805e7 100644
+--- a/test_demo.py
++++ b/test_demo.py
+@@ -1,3 +1,6 @@
++import csv
++import sqlite3
++from unittest.mock import MagicMock
+ import json
+ import shutil
+ import tempfile
+@@ -50,7 +53,7 @@ class TestSilver(unittest.TestCase):
+ 
+     def test_exported_target_type(self):
+         self.entries[0]['target']['type'] = 'OneLake'
+-        self.assertEqual(sources(self.entries), ['customers', 'subscriptions'])
++        self.assertEqual(sources(self.entries), ['customers', 'subscriptions', 'billing'])
+         self.entries[0]['target']['type'] = 'AmazonS3'
+         with self.assertRaises(ValueError):
+             sources(self.entries)
+@@ -67,3 +70,106 @@ class TestSilver(unittest.TestCase):
+         self.entries[0]['target']['oneLake']['path'] = 'Tables/other'
+         with self.assertRaises(ValueError):
+             sources(self.entries)
++
++    def add_history(self):
++        with (self.root/'fixtures/customers.csv').open('a') as f:
++            f.write(' c2 ,Late CRM,2025-12-01,500\n')
++        with (self.root/'fixtures/billing.csv').open('a') as f:
++            f.write(' c1 ,  New Name  ,2026-01-04,10\n'
++                    'C1,Other,2026-01-04,9\n'
++                    'c2,Wrong Source,2026-01-01,4\n'
++                    ' c3 , Only Billing ,2026-01-05,2\n'
++                    'C3, ,2026-01-01,100\n')
++        with (self.root/'fixtures/subscriptions.csv').open('a') as f:
++            f.write('s4, c3 , plus \n')
++
++    def test_complete_histories(self):
++        self.add_history()
++        folder = run(self.root)
++        for attempt in (1, 2):
++            self.assertEqual((folder/f'{attempt}-customer.csv').read_text().splitlines(),
++                             ['record_id,customer_name', 'C1,New Name', 'C2,Sol Reyes',
++                              'C3,Only Billing'])
++            self.assertEqual((folder/f'{attempt}-subscription.csv').read_text().splitlines(),
++                             ['record_id,customer_id,plan', 'S1,C1,PRO', 'S2,C1,STARTER',
++                              'S3,C2,PRO', 's4,C3,PLUS'])
++
++    def test_old_duplicate_crm(self):
++        self.reject('customers.csv', ' c1 ,Old,2026-01-01,2', 'ambiguous')
++
++    def test_old_duplicate_billing(self):
++        self.add_history()
++        self.reject('billing.csv', ' c1 ,Old,2026-01-02,99', 'ambiguous')
++
++    def test_blank_billing_id(self):
++        self.reject('billing.csv', ' ,Missing,2026-01-04,1', 'keys')
++
++    def test_blank_winning_name(self):
++        self.reject('billing.csv', ' c1 , ,2026-01-04,1', 'name')
++
++    def test_blank_subscription_customer(self):
++        self.reject('subscriptions.csv', 'S4, ,pro', 'orphan')
++
++    def test_blank_plan(self):
++        self.reject('subscriptions.csv', 'S4,C1, ', 'plan')
++
++    def test_missing_billing(self):
++        with self.assertRaisesRegex(ValueError, 'Required'):
++            sources(self.entries[:-1])
++
++    def test_notebook_validation_before_writes(self):
++        # Run the actual notebook body with SQLite views and recorded Delta requests.
++        self.add_history()
++        db = sqlite3.connect(':memory:')
++        self.addCleanup(db.close)
++        spark = MagicMock()
++        writes = []
++
++        def table(name):
++            source = name.split('.')[1]
++            frame = MagicMock()
++
++            def load(view):
++                with (self.root/'fixtures'/f'{source}.csv').open() as f:
++                    rows = csv.reader(f)
++                    columns = [c + (' INTEGER' if c == 'event_id' else ' TEXT')
++                               for c in next(rows)]
++                    db.execute(f'DROP TABLE IF EXISTS {view}')
++                    db.execute(f'CREATE TABLE {view} (' + ','.join(columns) + ')')
++                    db.executemany(f'INSERT INTO {view} VALUES (' +
++                                   ','.join('?' * len(columns)) + ')', rows)
++            frame.createOrReplaceTempView.side_effect = load
++            return frame
++
++        def sql(query):
++            if query.startswith(('CREATE TABLE', 'MERGE INTO')):
++                writes.append(query.split()[5 if query.startswith('CREATE') else 2])
++                return
++            frame = MagicMock()
++            frame.cache.return_value = frame
++            frame.count.side_effect = lambda: len(db.execute(query).fetchall())
++
++            def register(view):
++                db.execute(f'DROP VIEW IF EXISTS {view}')
++                db.execute(f'CREATE TEMP VIEW {view} AS ' + query)
++            frame.createOrReplaceTempView.side_effect = register
++            return frame
++
++        spark.table.side_effect = table
++        spark.sql.side_effect = sql
++        source = (self.root/'fabric/ExecuteSilver.Notebook/notebook-content.py').read_text()
++        body = source.split('# CELL ********************')[1].replace(
++            "'/lakehouse/default/Files/fabric-native'", repr(str(self.root)))
++        context = dict(spark=spark, apply_changes=True)
++        exec(body, context)
++        self.assertEqual(writes, ['silver_customer']*2 + ['silver_subscription']*2)
++        self.assertEqual(db.execute('SELECT * FROM candidate_customer ORDER BY record_id').fetchall(),
++                         [('C1', 'New Name'), ('C2', 'Sol Reyes'), ('C3', 'Only Billing')])
++        self.assertEqual(db.execute("SELECT * FROM candidate_subscription WHERE record_id='s4'").fetchone(),
++                         ('s4', 'C3', 'PLUS'))
++        writes.clear()
++        with (self.root/'fixtures/subscriptions.csv').open('a') as f:
++            f.write('S5,C9,plus\n')
++        with self.assertRaisesRegex(ValueError, 'orphan'):
++            exec(body, context)
++        self.assertEqual(writes, [])
+diff --git a/work-orders/001.md b/work-orders/001.md
+index 8e612b6..9d91334 100644
+--- a/work-orders/001.md
++++ b/work-orders/001.md
+@@ -5,3 +5,10 @@
+ **Question** — Can we serve one current customer per ID and attach every subscription to the right customer?
+ 
+ **Note** — A late duplicate must never replace a newer name. Keep both entities on the same execution path.
++
++Use both complete histories (customers from CRM and billing). Group by trimmed,
++uppercased ASCII customer ID and use the same ID for subscription references.
++Choose the latest ISO date, then prefer CRM, then the highest numeric event ID.
++Trim the winning name. Reject blank keys, missing winning names, duplicate
++normalized ID/date/event combinations within either history and orphan references
++before either target is written. Equal event IDs across feeds are allowed.
