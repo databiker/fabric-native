@@ -21,6 +21,6 @@ For a workshop-only review, stop after the document review and its supporting ev
 
 Lead with the most consequential insight and an example from this revision. Explain what happens today, why it matters, the strongest reason to keep it, and what you would change or investigate first. Identify the evidence that could change your mind. Separate observed behavior, inferred risks and unknowns. Say when nothing warrants intervention.
 
-Include the pinned repository, branch, commit and concise coverage record. Distinguish static evidence from actual agent sessions and deployed behavior. Return inline by default. Save report.md only when requested in a private folder outside both checkouts. Never overwrite prior output. If unsafe, return inline.
+Give each consequential finding a short stable ID beside its heading and cited evidence. Include the pinned repository, branch, commit and concise coverage record. Distinguish static evidence from actual agent sessions and deployed behavior. Return inline by default. Save report.md only when requested in a private folder outside both checkouts. Never overwrite prior output. If unsafe, return inline.
 
-Only when asked for a backlog, use [ADO work orders](references/ado-work-orders.md) for the selected findings. Assign finding IDs and supply backlog.md and backlog.json under the same output rules. Never turn every document into a ticket.
+Only when asked for a backlog, use [ADO work orders](references/ado-work-orders.md) for the selected findings. Reuse the report’s IDs and pinned commit. For a legacy report without IDs, map each ID to its original heading and evidence in both backlog views. Supply backlog.md and backlog.json under the same output rules. Never turn every document into a ticket.
