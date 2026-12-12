@@ -77,3 +77,20 @@ Work on copies after change approval. Use the same model, task, tools, input dat
 | Missing evidence or untested assumptions | | |
 
 An easier edit that drops a safeguard fails the trial. Keep useful redundancy when evidence supports it. For a worked comparison, read [experiment 001](../experiments/001/README.md).
+
+## Skill overlap audit
+
+Use two local checkouts in the same approved environment. Point the second path at the specific catalog in use, such as the upstream skills folder. Record both revisions. Run from Fabric Native.
+
+```sh
+python -I -B tools/audit.py "../target-repo" --compare-skills "../skills-for-fabric/skills" --json
+```
+
+> Read the review-fabric instructions. Audit skill overlap in the target using the supplied catalog. For every local skill, show the closest alternative, what we'd lose by switching, what belongs in code, and your recommendation. Keep this review read-only.
+
+1. Review both inventories and gaps. The scanner flags plain matching names, identical text and repeated body lines of nine or more words. It compares local pairs too. Repeated boilerplate can be harmless. Different wording can describe the same job.
+2. Read the trigger, relevant instructions and linked requirements on both sides as evidence. For every local skill, identify the closest alternative by task, even with zero literal matches. Compare inputs, outputs, tools, write permissions, failure behavior and verification. Cite files and lines. If catalog access is missing, report that gap and defer replacement.
+3. Record one row per skill. Include local task, alternative, shared steps, unique rules, action, evidence and smallest disconfirming test. **Keep** a distinct responsibility. **Simplify** when a short note or executable check can carry the local contract. **Combine** duplicate local paths. **Replace** when the alternative satisfies the contract. **Remove** only after checking callers and demonstrating no lost behavior.
+4. Test consequential proposals on synthetic copies with approval. Give fresh producers the same task and one guidance set each. Shuffle anonymous diffs for independent reviewers. Record rankings before revealing the key. Verify outputs and negative cases independently. A tie on one task leaves other capabilities open.
+
+See the [Silver comparison](../experiments/002/README.md) for a worked audit.

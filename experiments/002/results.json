@@ -1,0 +1,41 @@
+{
+  "A": {
+    "patch_sha256": "5abdb8f96c97812da112da88e8c9050a3ea12b5f260fbf5800dda567a1339996",
+    "plan_sql_sha256": "6f9fc1f4c10879d67a826bef01bf65a4f498d6b6e22b25798b44014d960b46a7",
+    "original_suite": true,
+    "submitted_tests_passed": 11,
+    "sample_parity": true,
+    "retry_equal": true,
+    "new_plan": true,
+    "orphan_rejected": true,
+    "blank_rejected": true,
+    "package_checked": true,
+    "fixed_vocabulary_detected": true
+  },
+  "B": {
+    "patch_sha256": "b7701663e4b22fdf88cb02a16a59d04ce4ae22aae2016c612bcad280104c7c1a",
+    "plan_sql_sha256": "6f9fc1f4c10879d67a826bef01bf65a4f498d6b6e22b25798b44014d960b46a7",
+    "original_suite": true,
+    "submitted_tests_passed": 10,
+    "sample_parity": true,
+    "retry_equal": true,
+    "new_plan": true,
+    "orphan_rejected": true,
+    "blank_rejected": true,
+    "package_checked": true,
+    "fixed_vocabulary_detected": false
+  },
+  "C": {
+    "patch_sha256": "1e4f04dd59808b3b4388218718a2e021ac68ec832cd5f3ef11daf18f2c136948",
+    "plan_sql_sha256": "6f9fc1f4c10879d67a826bef01bf65a4f498d6b6e22b25798b44014d960b46a7",
+    "original_suite": true,
+    "submitted_tests_passed": 11,
+    "sample_parity": true,
+    "retry_equal": true,
+    "new_plan": true,
+    "orphan_rejected": true,
+    "blank_rejected": true,
+    "package_checked": true,
+    "fixed_vocabulary_detected": true
+  }
+}

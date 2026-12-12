@@ -107,3 +107,40 @@ class ReviewTests(unittest.TestCase):
         raw = subprocess.check_output([sys.executable,'-I','-B',str(script),str(self.root),'--json'])
         self.assertEqual(json.loads(raw)['counts'], {'Python': 1})
         self.assertEqual(before, sorted(self.root.rglob('*')))
+
+    def test_skill_overlap_cross_and_local(self):
+        from tools.audit import compare_skills
+        line = 'Use the separate private-example only for completing this synthetic test case.'
+        self.put('local/a/SKILL.md', self.header + line)
+        self.put('local/b/SKILL.md', self.header.replace('load', 'other') + line)
+        self.put('ref/source/SKILL.md', self.header + line)
+        self.put('ref/different/SKILL.md', self.header.replace('load', 'new') + 'SQL')
+        result = compare_skills(self.root/'local', self.root/'ref')
+        self.assertEqual(len(result['reference']), 2)
+        self.assertEqual(len(result['matches']), 3)
+        self.assertEqual(sum(m['identical_text'] for m in result['matches']), 1)
+        self.assertEqual(sum(m['same_name'] for m in result['matches']), 1)
+        self.assertEqual(sum(m['side'] == 'local' for m in result['matches']), 1)
+        self.assertNotIn('private-example', json.dumps(result))
+
+    def test_skill_overlap_unknown_and_missing_coverage(self):
+        from tools.audit import compare_skills
+        self.put('local/a/SKILL.md', self.header)
+        self.put('ref/readme.md', self.header)
+        result = compare_skills(self.root/'local', self.root/'ref')
+        self.assertTrue(result['gaps'])
+        self.put('ref/a/SKILL.md', self.header.replace('load', 'unrelated'))
+        result = compare_skills(self.root/'local', self.root/'ref')
+        self.assertEqual(result['matches'], [])
+        self.assertFalse(result['gaps'])
+
+    def test_skill_overlap_cli(self):
+        self.put('local/a/SKILL.md', self.header)
+        self.put('ref/a/SKILL.md', self.header + 'Updated')
+        script = Path(__file__).resolve().parent/'tools/audit.py'
+        args = [sys.executable, '-I', '-B', str(script), str(self.root/'local'),
+                '--compare-skills', str(self.root/'ref')]
+        report = json.loads(subprocess.check_output(args + ['--json']))
+        self.assertTrue(report['matches'][0]['same_name'])
+        self.assertFalse(report['matches'][0]['identical_text'])
+        self.assertIn('Literal signals', subprocess.check_output(args, text=True))

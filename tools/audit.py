@@ -55,7 +55,7 @@ def records(obj):
             yield from records(value)
 
 
-def safe_walk(root, gaps):
+def safe_walk(root, gaps, *, skills_only=False):
     def error(exc):
         gaps.append('Unreadable directory')
     for directory, subdirs, files in os.walk(root, onerror=error, followlinks=False):
@@ -73,6 +73,8 @@ def safe_walk(root, gaps):
             path = parent / name
             rel = path.relative_to(root)
             category = kind(rel)
+            if skills_only and category != 'skill':
+                continue
             if not category or name.lower().startswith(('.env', 'credentials.', 'secrets.')):
                 continue
             try:
@@ -210,6 +212,62 @@ def audit(root):
                 inventory=inventory, review=leads, gaps=sorted(gaps))
 
 
+def compare_skills(target, reference):
+    """Inventory both checkouts. Literal matches are prompts for a task review."""
+    gaps = []
+
+    def inventory(directory, side):
+        root = Path(directory).resolve(strict=True)
+        if not root.is_dir():
+            raise ValueError('Expected a skill directory')
+        found = []
+        skipped = []
+        for rel, _, body in safe_walk(root, skipped, skills_only=True):
+            header = re.match(r'\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)', body, re.S)
+            name = re.search(r'^name:[ \t]*([a-z0-9-]+)[ \t]*$', header[1], re.M) if header else None
+            lines = body[header.end():] if header else body
+            normalized = [' '.join(line.split()) for line in lines.splitlines()]
+            found.append((dict(path=rel.as_posix(), name=name[1] if name else None,
+                               words=len(body.split())), body,
+                          {line for line in normalized if len(line.split()) >= 9}))
+        gaps.extend(side + ': ' + gap for gap in skipped)
+        if not found:
+            gaps.append(side + ': no readable SKILL.md files')
+        return found
+
+    local = inventory(target, 'local')
+    external = inventory(reference, 'reference')
+    matches = []
+    for i, (item, body, lines) in enumerate(local):
+        for side, others in [('local', local[i+1:]), ('reference', external)]:
+            for other, text, other_lines in others:
+                same_name = bool(item['name'] and item['name'] == other['name'])
+                count = len(lines & other_lines)
+                if same_name or count or body == text:
+                    matches.append(dict(local=item['path'], side=side, other=other['path'],
+                                        same_name=same_name, identical_text=body == text,
+                                        shared_long_lines=count))
+    return dict(local=[row[0] for row in local], reference=[row[0] for row in external],
+                matches=matches, gaps=sorted(gaps))
+
+
+def skill_markdown(report):
+    yield '# Skill overlap review'
+    yield 'Literal signals only. Check task, scope, safeguards and side effects even without a match.'
+    for side in ('local', 'reference'):
+        yield '## ' + side.title()
+        for item in report[side]:
+            yield json.dumps(item, sort_keys=True)
+    yield '## Literal matches'
+    for pair in report['matches']:
+        yield json.dumps(pair, sort_keys=True)
+    if not report['matches']:
+        yield 'No literal matches.'
+    if report['gaps']:
+        yield '## Coverage gaps'
+        yield json.dumps(report['gaps'])
+
+
 def markdown(report):
     yield '# Fabric Native review'
     yield 'Local observations only. Check every lead against the task and its runtime constraints.'
@@ -232,9 +290,16 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('target', type=Path)
     parser.add_argument('--json', action='store_true', help='Include file inventory')
+    parser.add_argument('--compare-skills', type=Path, metavar='REFERENCE',
+                        help='Compare local skill files with a second checkout')
     args = parser.parse_args()
     try:
-        result = audit(args.target)
+        if args.compare_skills:
+            result = compare_skills(args.target, args.compare_skills)
+            render = skill_markdown
+        else:
+            result = audit(args.target)
+            render = markdown
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
-    print(json.dumps(result, indent=2) if args.json else '\n\n'.join(markdown(result)))
+    print(json.dumps(result, indent=2) if args.json else '\n\n'.join(render(result)))

@@ -17,6 +17,10 @@ python -I -B tools/audit.py "../target-repo"
 
 The first command reviews this project. Replace the example path in the second command. The [scanner](tools/audit.py) collects evidence locally. An agent using the [review skill](.github/skills/review-fabric/SKILL.md) can then trace the task and challenge the design. The scanner works on its own. No target code runs, and it prints its report locally. Keep internal findings in your approved environment.
 
+## Can an upstream skill replace ours?
+
+[Audit skill overlap](docs/review.md#skill-overlap-audit) across two local checkouts. In our [blind Silver trial](experiments/002/README.md), three producers independently wrote identical SQL. Only two test suites caught a deliberately broken version that hard-coded the sample answers.
+
 ## What the first review changed
 
 Our own Silver skill told the agent to register every new entity twice. Both runners needed the same execution order. We moved that list into their shared runtime, simplified the skill and tried adding one entity. **Three edited files became two.** The output rows, retry and rejection checks agreed. [Inspect the original finding and replay the comparison](experiments/001/README.md).
