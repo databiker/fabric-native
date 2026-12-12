@@ -35,7 +35,7 @@ Keep a short queue ranked by what could change the recommendation. Follow unexpe
 
 ## Divide the work
 
-Delegate a bounded question to a fresh subagent when useful. Default to at most two at once. For public research send only the general question, with no repository access. For local work pass only the pinned view, question, safety limits, assigned technique and starting paths. Forbid further delegation. Ask for a short conclusion with source locations, counterevidence, gaps and the next question. Keep document rows separate. Without delegation, work sequentially.
+Delegate a bounded question to a fresh subagent when useful. Default to at most two at once. For public research send only the general question, with no repository access. For local work pass the pinned view, question, safety limits, assigned technique and starting paths. For planning, include the [discovery note](../discover-repo/SKILL.md#pass-the-note-to-planning) with the relevant active issue and the worker’s part in it. Forbid further delegation. Ask for a short conclusion with source locations, counterevidence, gaps and the next question. Keep document rows separate. Without delegation, work sequentially.
 
 Use [simplify work](../simplify-work/SKILL.md) on the biggest obstacle and on your proposed fix. What can disappear? Whose job is it? Could you say it more simply?
 

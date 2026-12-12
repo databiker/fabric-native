@@ -47,6 +47,8 @@ Ask for [research](.github/skills/research-question/SKILL.md) directly or let th
 
 ## Leave the next worker a useful record
 
+When a fresh session takes over, pass it the [discovery note](.github/skills/discover-repo/SKILL.md#pass-the-note-to-planning). Include work the tracker cannot show. For example, “I’m already investigating #7. Check the evidence for that issue and leave it out of the list of new starts.”
+
 An [investigation issue](.github/ISSUE_TEMPLATE/investigation.md) needs a target, question and note. Park observations as **Later**. Select **Ready** work only after checking the latest evidence. For example, [an earlier investigation](https://github.com/databiker/the-way-we-improve/issues/3) had an answer in a comment while its body still said Ready. That distinction changed how our queue preview works.
 
 Reviews return inline by default. To resume across sessions, request [private checkpoints](.github/skills/review-factory/references/state.md) in a folder outside both checkouts. Posting requires an [authorized tracker](.github/skills/review-factory/references/tracker.md). A later request can turn accepted findings into [Azure Boards proposals](.github/skills/review-factory/references/ado-work-orders.md). No background worker, deployments or automatic fixes are enabled.

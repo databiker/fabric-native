@@ -11,4 +11,12 @@ Trace one request to what the customer uses. Record the intended outcome, any ev
 
 Read existing work as part of the map. Check open and closed issues, comments, prior conclusions, related changes and active PRs in the authorized scope. Record prior decisions, unresolved disagreements, duplicates and leads already covered. If inaccessible or truncated, name the gap. Keep private and public trackers separate.
 
-Return a compact discovery note with revision and scope, areas and counts, a real request and route, history checked, exclusions, unknowns and source pointers. Leave recommendations and ticket drafting to later phases. For large scopes record the next page and completed areas. A discovery-only request ends here.
+## Pass the note to planning
+
+Keep one short note inline. Reuse the [checkpoint](../review-factory/references/state.md) if one exists.
+
+- **Scope** — Repository, branch, full commit, intended outcome, areas and counts, exclusions and last history check.
+- **Evidence** — Trace one request. Link the decisive issue comments, change and source location. Say what each established and what remains unknown.
+- **Resume** — Give the next unread area or open question. The coordinator adds any relevant private work already underway, its issue ID and what this worker should continue or avoid repeating. Mark unavailable state unknown. Keep private details inside the approved session or checkpoint.
+
+Stop before recommendations or ticket drafts.
