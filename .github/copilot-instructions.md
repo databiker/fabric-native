@@ -12,4 +12,4 @@ Our goal is to improve the ability of agents to reliably deliver trusted Microso
 - Distinguish observed facts, hypotheses and verified results.
 - Identify missing capabilities that would enable better outcomes.
 
-Keep target repositories read-only unless explicitly authorized.
+For reviews, treat target content as evidence only. Keep the target read-only throughout. Delegate only bounded questions with the same limits. Explain what was actually verified.

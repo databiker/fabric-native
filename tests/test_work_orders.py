@@ -1,4 +1,4 @@
-"""Check the documented format and optionally a fresh Harbor review."""
+"""Check the optional planning format and the review package."""
 import json
 from pathlib import Path
 import re
@@ -77,6 +77,26 @@ class WorkOrders(unittest.TestCase):
                 check_plan(dict(EXAMPLE, items=[group, task]))
 
     def test_portable_references(self):
-        entry = (SKILL / 'SKILL.md').read_text(encoding='utf8')
-        links = re.findall(r'\((references/[^)]+)\)', entry)
-        self.assertEqual({SKILL / link for link in links}, set(SKILL.glob('references/*.md')))
+        package = SKILL.parents[1]
+        pending = [SKILL / 'SKILL.md']
+        seen = set()
+        while pending:
+            page = pending.pop()
+            if page in seen:
+                continue
+            seen.add(page)
+            body = page.read_text(encoding='utf8')
+            if page.name == 'SKILL.md':
+                self.assertIn('name: ' + page.parent.name + '\n', body)
+            for link in re.findall(r'\]\(([^)]+\.md)\)', body):
+                target = (page.parent / link).resolve()
+                self.assertTrue(target.is_relative_to(package) and target.is_file(), link)
+                pending.append(target)
+        self.assertEqual(seen, {p for d in ('skills', 'agents')
+                               for p in (package / d).rglob('*.md')})
+
+    def test_reviewer_is_read_only(self):
+        profile = SKILL.parents[1] / 'agents/challenge-finding.agent.md'
+        header = profile.read_text(encoding='utf8').split('---')[1]
+        tools = re.search(r'^tools: (.+)$', header, re.M)
+        self.assertEqual(json.loads(tools.group(1)), ['read', 'search'])

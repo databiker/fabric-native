@@ -1,56 +1,45 @@
 # Fabric Native
 
-Fabric Native helps teams improve how reliably agents deliver trusted Microsoft Fabric data products. It reviews both the product and the workshop that produces it — the instructions, tools, tests and release checks agents rely on.
+Find out what it takes for an agent to deliver a reliable Microsoft Fabric change. Trace an ordinary assignment, challenge the design behind the work, and identify what could be removed without losing a safeguard.
 
-**What gets in the way of reliable delivery, and how would we know a change helped?**
+## Start in GitHub Copilot
 
-For example, if a late update can overwrite a newer Silver customer record, trace how the notebook chooses a winner and why the release checks let it through. Propose the smallest fix and an independent test that fails before the fix and passes afterward. Keep the safeguards that already work.
+Open a trusted checkout of Fabric Native in your approved work environment. Keep this repository separate from the one being reviewed. Give the session approved read-only access to the target checkout and its revision metadata. Keep the [skills](.github/skills) and [reviewer](.github/agents/challenge-finding.agent.md) together under .github. Copying just the entry skill will leave out the investigators.
 
-## Start a review
+> Use review-fabric to evaluate ../target-repo on branch develop.
 
-Make the [review-fabric folder](.github/skills/review-fabric) available as a skill in your approved work environment. Include its five references. Give your agent read access to the requested branch through a local checkout or an approved repository integration. The skill works on its own.
+That's enough for a general review. For a specific decision, add a question.
 
-> Use review-fabric to review ../target-repo on branch develop.
+> How many steps does it take an agent to prepare a Git change adding a shortcut? Which steps exist for human navigation? What would break if we removed them?
 
-The agent verifies the branch and commit, traces a business outcome through the product and workshop, and decides which improvements can start. If it cannot verify the revision it stops. The review runs without scripts, ticketing access or changes to the target.
+The reviewer needs a verified commit. A branch name in a URL or an unverified folder is insufficient. Use your organization's approved permissions and sandbox. Written instructions alone cannot enforce isolation. No target scripts, live Fabric access, ADO credentials or installations are required for the review.
 
-## What you get
+## What happens
 
-- **report.md** gives a recommendation, the first task an agent can take, evidence and gaps in coverage.
-- **backlog.md** groups findings into Azure Boards work items. A single Task can stand alone. Add a User Story, Feature or Epic only when grouping helps coordinate delivery.
-- **backlog.json** carries the same [work orders](.github/skills/review-fabric/references/ado-work-orders.md) for another agent. Local IDs connect evidence, parents and dependencies. Map these proposals to your project's process before import.
+The active Copilot agent uses [review-fabric](.github/skills/review-fabric/SKILL.md) to choose questions from evidence at that commit. It can use several techniques on the same assignment.
 
-A **Ready** Task gives an agent a bounded outcome, constraints and an independent check. **Investigate** identifies missing evidence an agent can gather. **Blocked** names the prerequisite or decision that must come first. **Summary** groups work. The reviewer leaves implementation choices open and never creates tickets or executes fixes.
+| Question | How it investigates |
+| --- | --- |
+| What does an agent actually have to do? | [Trace agent work](.github/skills/trace-agent-work/SKILL.md) reconstructs the route, counts transitions and compares equivalent outcomes. |
+| Which information changes a decision? | [Inspect workshop](.github/skills/inspect-workshop/SKILL.md) accounts for documents and skills in batches, including gaps. |
+| What makes those steps necessary? | [Investigate Fabric](.github/skills/investigate-fabric/SKILL.md) follows the underlying design, checks and recovery path. |
+| What could we make simpler? | [Simplify work](.github/skills/simplify-work/SKILL.md) tries removing a step, finishing one small piece, moving a decision to its proper owner, preventing conflicting work or rewriting unclear instructions. |
+| What might disprove the recommendation? | [Challenge finding](.github/agents/challenge-finding.agent.md) independently checks sources and looks for a safeguard the proposed shortcut would lose. |
 
-Results appear inline by default. To save files, add “Write the three deliverables to ../private-review” and provide an empty private folder outside both checkouts. Keep work data in the approved environment. Repository evidence alone cannot establish live workspace behavior.
+Questions can lead to other questions. The coordinator keeps the queue small and brings back evidence locations and conclusions. Where delegation is unavailable it works sequentially and labels self-review. A reviewer without access to the pinned files cannot verify a finding.
 
-For a focused answer without the full backlog, add a question such as “Can a late update overwrite a newer Silver customer record, and would our checks catch it?”
+You can also ask for a narrower review.
 
-## Optional inventory for large repositories
+> Use simplify-work on this procedure. What could we drop? Whose job is each remaining decision? Show me the first change you would make.
 
-The reviewer uses targeted searches by default. If you have approved the separate Python 3.10+ inventory tool, you can prepare a local summary yourself from Fabric Native. Use a clean checkout of the desired branch and a new output directory.
+## Results and resuming
 
-```sh
-python -I -B tools/inventory.py ../target-repo --prepare ../private-review
-```
+Expect a concise recommendation, reproducible evidence, uncertainty and coverage. A documented route is a reconstruction unless a real session trace establishes what happened. A shorter path still needs the same authorization, validation and recovery guarantees.
 
-Use the printed prompt for the current branch. Start with counts and the eight largest folders. Narrow the scope, then request paths or static references in pages of 20 (maximum 50).
+Results are inline by default. For a long review, add “Save checkpoints and the report in ../private-review” using an approved private folder outside both checkouts. Only the coordinator writes there. To continue, ask it to resume from that folder at the same repository and branch. [Review state](.github/skills/review-fabric/references/state.md) explains how a new session picks up open questions and handles a changed commit.
 
-```sh
-python -I -B tools/inventory.py ../target-repo --scope engineering --list --kind notebook
-python -I -B tools/inventory.py ../target-repo --links --offset 0
-```
+When a finding is worth pursuing, ask “Turn F1 into Azure Boards work orders.” The [optional planning format](.github/skills/review-fabric/references/ado-work-orders.md) produces backlog.md and backlog.json. These are proposals. The reviewer never creates tickets.
 
-Use the returned `next` value for the next offset. Links cover top-level pipeline notebook activities by logical ID and report models by relative path within scope. A null match needs investigation. Inspect source for dynamic dependencies. Paging limits tool output. For long reviews, carry forward a short summary of findings and remaining paths at the same commit.
+## Optional tools
 
-## Test it
-
-Run `python -m unittest discover -s tests -v` for local checks. To try the synthetic Northwind Harbor audit with Git installed, run
-
-```sh
-python evaluations/northwind-harbor/replay.py ../harbor-trial
-```
-
-Follow the printed instructions in a fresh session. Score the output afterward using the [answer key](evaluations/northwind-harbor/key.md). Check that both backlogs match and that an agent given only the JSON can choose a first task, explain what must wait and describe how to prove success.
-
-[Earlier experiments, Silver example and retired tools](https://github.com/databiker/fabric-native/tree/archive/before-portable-review) · [Original Harbor review](https://github.com/databiker/fabric-native/tree/2f2dcd62ef595398e673c43f23d96b74a7a5810f/experiments/005)
+For an approved local checkout, run `python -I -B tools/inventory.py ../target-repo` yourself for counts and the largest folders. Use `--scope FOLDER --list` or `--links` for pages of paths or static references. Results describe local files and must be checked against the reviewed commit. See [design notes](docs/design.md) for sources, limitations and how to assess a review on real work.
