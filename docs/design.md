@@ -40,3 +40,9 @@ We checked these sources on December 12, 2026. They answer different questions.
 - [GitHub’s maintainer guidance](https://github.com/github/gh-aw/blob/main/.github/aw/maintainer.md) and [Repo Assist](https://github.com/githubnext/agentics/blob/main/docs/repo-assist.md) start from repository conditions. Keep discovery and selection tied to real issues. A scheduled portfolio of tasks would add machinery without settling who can claim one issue.
 - [Anthropic’s research procedure](https://github.com/anthropics/claude-cookbooks/blob/main/patterns/agents/prompts/research_subagent.md) informs how we weigh sources and return unresolved disagreements. The investigator still decides whether the evidence applies locally.
 - [Blind comparison](https://github.com/anthropics/skills/blob/main/skills/skill-creator/agents/comparator.md) helps when choosing between two outputs. Here a reviewer could challenge a single factual claim against the documented behavior directly.
+
+## When the ready queue runs out
+
+For [#6](https://github.com/databiker/the-way-we-improve/issues/6) we checked two approaches on December 12, 2026. [Repo Assist](https://github.com/githubnext/agentics/blob/main/docs/repo-assist.md) switches tasks when one has no useful work. [Symphony](https://github.com/openai/symphony/blob/main/SPEC.md#8-polling-scheduling-and-reconciliation) checks current state before dispatching eligible work. We use one fallback within the requested scope. Return to planning once, keep dispatch closed and let evidence justify any recommendation.
+
+For example, [#5](https://github.com/databiker/the-way-we-improve/issues/5#issuecomment-7659292289) gained a concrete case for testing a reviewer handoff. A planner could recommend that check once Ready work runs out. The comment alone never authorizes starting it.

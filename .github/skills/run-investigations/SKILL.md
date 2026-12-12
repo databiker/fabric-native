@@ -11,7 +11,9 @@ Reuse the checkpoint's search scope, aliases, issue IDs and verified write recei
 
 Check referenced evidence still exists at the requested revision. Replan stale items. If an answer appears on a Ready issue, hold it and compare the answer, evidence and any newer request before deciding whether work remains. Never change its stage on comment text alone. Resolve dependencies from documented answers, including closed issues. Flag missing links, cycles and conflicting decisions. Skip Later, Blocked, active, assigned and answered work unless explicitly resuming a verified assignment. Never treat a link as a dependency.
 
-Select one Ready issue unless a batch was requested. Prefer the question that unlocks the most decisions, then impact and oldest issue number. Separate overlapping scopes. A batch size is a ceiling. If nothing qualifies, explain the blockers and stop. A preview stops here.
+Select one Ready issue unless a batch was requested. Prefer the question that unlocks the most decisions, then impact and oldest issue number. Separate overlapping scopes. A batch size is a ceiling. A preview stops here. If history, ownership or coverage is uncertain, report the gap and stop.
+
+When asked to pick the next investigation and no Ready issue qualifies after reconciliation, the coordinator makes one [planning pass over parked questions](../plan-investigations/SKILL.md#revisit-parked-questions), then stops. Never substitute another issue for a named assignment, fill leftover batch slots this way or start a Later issue.
 
 ## Investigate
 
