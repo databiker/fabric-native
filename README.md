@@ -1,8 +1,35 @@
 # Fabric Native
 
-A public reference for deciding what belongs in Fabric, what belongs in shared code and what an agent can author directly.
+**What would we build differently if an agent were doing the work?**
 
-**[Read the decisions](docs/decisions.md) · [Compare your repository](docs/compare.md) · [Run the example](#run-it-locally)**
+Use this workshop to review a Microsoft Fabric repository alongside the instructions, tools and automation its agents rely on. Start with one real change. Look for work an agent could avoid, then test whether removing it preserves the outcome.
+
+[Review another repository](docs/review.md) · [See the first experiment](experiments/001/README.md) · [Read the architecture decisions](docs/decisions.md)
+
+## Try it
+
+From this checkout, run the read-only scanner with Python 3.10+.
+
+```sh
+python -I -B tools/audit.py .
+python -I -B tools/audit.py "../target-repo"
+```
+
+The first command reviews this project. Replace the example path in the second command. The [scanner](tools/audit.py) collects evidence locally. An agent using the [review skill](.github/skills/review-fabric/SKILL.md) can then trace the task and challenge the design. The scanner works on its own. No target code runs, and it prints its report locally. Keep internal findings in your approved environment.
+
+## What the first review changed
+
+Our own Silver skill told the agent to register every new entity twice. Both runners needed the same execution order. We moved that list into their shared runtime, simplified the skill and tried adding one entity. **Three edited files became two.** The output rows, retry and rejection checks agreed. [Inspect the original finding and replay the comparison](experiments/001/README.md).
+
+| Review | Start by asking |
+| --- | --- |
+| Product | Would a native artifact and shared code cover the same behavior? |
+| Workshop | Which instructions help agents make better choices, and which compensate for unnecessary complexity? |
+| Factory | Which operations need judgment, which have deterministic checks, and where can failures safely resume? |
+
+## Architecture reference
+
+[Compare one change manually](docs/compare.md) · [Run the synthetic example](#run-it-locally)
 
 | Decision | Starting point | Evidence |
 | --- | --- | --- |
@@ -29,7 +56,7 @@ python -m unittest -v
 python build.py
 ```
 
-The first command prints a new directory under runs/. Compare the two output passes. The second checks eight cases. The third builds the notebook and its supporting files under dist/.
+The first command prints a new directory under runs/. Compare the two output passes. The second runs the scanner and Silver tests. The third builds the notebook and its supporting files under dist/.
 
 | Input | Decision | Result |
 | --- | --- | --- |

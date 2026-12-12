@@ -1,0 +1,33 @@
+{
+  "before": {
+    "revision": "d403ce9e2658dbd34b8b128ef382e20f9469975f",
+    "edited_files": [
+      "silver/transformations/plan.sql",
+      "demo.py",
+      "fabric/ExecuteSilver.Notebook/notebook-content.py"
+    ],
+    "outputs": {
+      "customer": "12ee23163a8023a5c88ff36b96cbdfac8696055e7aca2548438cc76a9b4aaad0",
+      "subscription": "a9f517c83d4183ac9fc0ec1af1d66c8539ea615f01f45a9f62d5bb6e5b8d56bd",
+      "plan": "a8fa188b5858adf08b1efd359d9e0050680523d6bd7e135a0806e155c8714d53"
+    },
+    "replay_equal": true,
+    "orphan_rejected": true,
+    "notebook_packaged": true
+  },
+  "after": {
+    "revision": "d3230106839d52d925664d00b17fce6b04aef2b3",
+    "edited_files": [
+      "silver/transformations/plan.sql",
+      "silver/shared/runtime.py"
+    ],
+    "outputs": {
+      "customer": "12ee23163a8023a5c88ff36b96cbdfac8696055e7aca2548438cc76a9b4aaad0",
+      "subscription": "a9f517c83d4183ac9fc0ec1af1d66c8539ea615f01f45a9f62d5bb6e5b8d56bd",
+      "plan": "a8fa188b5858adf08b1efd359d9e0050680523d6bd7e135a0806e155c8714d53"
+    },
+    "replay_equal": true,
+    "orphan_rejected": true,
+    "notebook_packaged": true
+  }
+}
