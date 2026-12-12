@@ -2,6 +2,20 @@
 
 This is a record of the design discussion and the choices in this example. It does not describe an existing tenant or imply organizational approval.
 
+## Decision register
+
+Use this register when tracing a change. The owners below are suggested roles. Record the actual owner, decision, scope, evidence and reversal condition in the local work order or PR. If a consequential choice is missing, surface it and keep the current behavior until the responsible owner decides.
+
+| Decision | Who decides | Evidence to request before changing behavior |
+| --- | --- | --- |
+| Deletion, overwrite and retention | Data owner with platform owner | Does absence mean deletion, filtering or an incomplete batch? Demonstrate completeness, affected keys, recovery and a test with an existing row missing from the input. Preserve unmatched rows by default in this example. |
+| Key migration and conformance | Domain owner with downstream consumers | Define grain, accepted characters, canonical keys, aliases, tie order, late events and historical duplicates. Check relationships before and after migrating a legacy key. |
+| Identity and stage binding | Platform owner with source owner | Identify the actual reader and writer under each trigger. Verify the expected source, write destination and denied access in each environment. Stop if switching a schedule changes authority without approval. |
+| Validation and parity | Data product owner with business reviewer | Agree on representative rows, totals, tolerances, rejected inputs, freshness and access behavior. Specify whether a failed check blocks publication, quarantines a row or only alerts. |
+| Recovery after partial writes | Service owner | Rehearse a failure between writes. Show what consumers can see and how to replay or restore a consistent version. |
+
+In [experiment 004](../experiments/004/README.md), correcting the spelling of `c1` and deleting the unrelated customer `C88` happened together in two patches. Review these as separate decisions. An agent can propose the SQL after the business rule is settled.
+
 ## 1 · Bronze owns the connection to the source
 
 **Decision.** Start with the [native Lakehouse shortcut definition](../fabric/Bronze.Lakehouse/shortcuts.metadata.json). The agent discovers dependencies, looks for a reusable shortcut and checks whether a work order already covers it. If source access is missing, link the access request to the implementation task. Prefer workspace identity when supported by the source and organization. Evaluate a service principal only where necessary. Test with the identity that will actually read the data.
@@ -26,7 +40,7 @@ This is a record of the design discussion and the choices in this example. It do
 
 | Concern | Preferred home | Reason |
 | --- | --- | --- |
-| Authoring conventions | [Agent skill](../.github/skills/add-silver/SKILL.md) | Gives the agent a repeatable process without adding a runtime dependency |
+| Authoring conventions | [Existing code and checks](../test_demo.py) | Discover the contract from examples and verify changes with executable checks |
 | Deployed item definition | Native Fabric artifact in Git | Review the actual artifact being changed |
 | Shared behavior | Reusable libraries | Fix and test a behavior once |
 | Entity-specific semantics | SQL or PySpark | Review the logic next to its tests |

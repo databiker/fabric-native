@@ -1,82 +1,47 @@
 # Fabric Native
 
-**What would we build differently if an agent were doing the work?**
+**What does an agent need to know that it cannot safely infer from the repository?**
 
-Use this workshop to review a Microsoft Fabric repository alongside the instructions, tools and automation its agents rely on. Start with one real change. Look for work an agent could avoid, then test whether removing it preserves the outcome.
+Review one real Fabric change alongside the instructions, tools and automation that produced it. Start with a task you understand. Follow it from source to consumer, identify one avoidable step or missing safeguard, and test the smallest change.
 
-[Start a 30-minute review](docs/review.md) · [Compare shortcut files](docs/review.md#compare-two-shortcut-files) · [See the first experiment](experiments/001/README.md) · [Read the architecture decisions](docs/decisions.md)
+## Choose a review
 
-## Try it
+| Audit | Question | Start here |
+| --- | --- | --- |
+| Architecture | Does configuration carry runtime policy or repeat a native artifact? | [Trace a change](docs/compare.md) and [check decision owners](docs/decisions.md#decision-register) |
+| Workshop | Which skills and instructions improve the result? | [Compare skills](docs/review.md#skill-overlap-audit) |
+| Validation | Would the existing checks catch a plausible mistake? | [Test a defect](docs/review.md#validation-audit) |
+| Experiments | What happens when the agent gets only the task and repository? | [Run a blind comparison](docs/review.md#experiment-baseline) |
 
-From this checkout, run the read-only scanner with Python 3.10+.
+## Review another repository
+
+From this checkout, run the read-only scanner with Python 3.10+ and the path to an adjacent checkout.
 
 ```sh
-python -I -B tools/audit.py .
 python -I -B tools/audit.py "../target-repo"
 ```
 
-The first command reviews this project. Replace the example path in the second command. The [scanner](tools/audit.py) collects evidence locally. An agent using the [review skill](.github/skills/review-fabric/SKILL.md) can then trace the task and challenge the design. The scanner works on its own. No target code runs, and it prints its report locally. Keep internal findings in your approved environment.
+The [scanner](tools/audit.py) inspects local files without running the target. Keep work code, prompts, results and identifiers inside your approved environment. Follow the [30-minute review](docs/review.md) or give your approved agent this prompt.
 
-## Can an upstream skill replace ours?
+> Use the [review instructions](.github/skills/review-fabric/SKILL.md) to trace one recently completed Bronze-to-Silver change. Identify one decision that needs an owner, one safeguard to preserve, and the smallest experiment that could disprove your recommendation. Cite the files. Keep the review read-only.
 
-[Audit skill overlap](docs/review.md#skill-overlap-audit) across two local checkouts. In our [blind Silver trial](experiments/002/README.md), three producers independently wrote identical SQL. Only two test suites caught a deliberately broken version that hard-coded the sample answers.
+## What we learned
 
-In the [four-way comparison](experiments/003/README.md), the project-only agent solved both tasks. The hardest difference to spot was which tests would catch a broken notebook when the local demo still passed.
+In the [Sol trial](experiments/004/README.md), all four solutions passed all 15 common cases. Two removed an existing customer absent from the incoming data. Two kept a duplicate spelling of another customer. The data owner needs to decide what absence means before an agent changes write behavior.
 
-## What the first review changed
-
-Our own Silver skill told the agent to register every new entity twice. Both runners needed the same execution order. We moved that list into their shared runtime, simplified the skill and tried adding one entity. **Three edited files became two.** The output rows, retry and rejection checks agreed. [Inspect the original finding and replay the comparison](experiments/001/README.md).
-
-| Review | Start by asking |
-| --- | --- |
-| Product | Would a native artifact and shared code cover the same behavior? |
-| Workshop | Which instructions help agents make better choices, and which compensate for unnecessary complexity? |
-| Factory | Which operations need judgment, which have deterministic checks, and where can failures safely resume? |
-
-## Architecture reference
-
-[Compare one change manually](docs/compare.md) · [Run the synthetic example](#run-it-locally)
-
-| Decision | Starting point | Evidence |
-| --- | --- | --- |
-| Bronze | Edit native shortcut definitions directly | Sample metadata with fictional IDs |
-| Silver | Write business rules in SQL and share validation and writes | Local SQL tests and replay. Spark execution still needs a sandbox |
-| Configuration | Keep settings that change at runtime | Design guidance with trade-offs |
-| Gold, models and orchestration | Start with native definitions | Proposals for further trials |
-
-Use the comparison guide inside your own environment. Keep private implementation details and findings there. Only public sources and synthetic examples belong here.
-
-## Can one notebook serve two entities?
-
-Follow [work order 001](work-orders/001.md) through two Bronze shortcuts, two SQL files and one shared Silver notebook. The example keeps the newest customer name when an older event arrives late. A subscription without a matching customer stops the batch.
-
-[Successful run](examples/success/manifest.json) · [Rejected run](examples/rejected/manifest.json) · [Fabric setup](docs/sandbox.md)
+Earlier experiments cover [duplicate registration](experiments/001/README.md), [Silver authoring guidance](experiments/002/README.md) and [a project-only baseline](experiments/003/README.md).
 
 ## Run it locally
 
-Use Python 3.10+ with SQLite window functions. No packages, cloud access or credentials are needed.
+The [synthetic example](work-orders/001.md) uses two [Bronze shortcuts](fabric/Bronze.Lakehouse/shortcuts.metadata.json), [shared SQL](silver/transformations), and [one notebook](fabric/ExecuteSilver.Notebook/notebook-content.py). Run these commands in a trusted checkout.
 
 ```sh
 python demo.py
 python -m unittest -v
+python -I -B tools/validation_audit.py
 python build.py
 ```
 
-The first command prints a new directory under runs/. Compare the two output passes. The second runs the scanner and Silver tests. The third builds the notebook and its supporting files under dist/.
+The demo saves both passes under `runs/`. The audit injects five defects into temporary copies. The build packages the notebook under `dist/`. Local checks use SQLite. [Sandbox instructions](docs/sandbox.md) cover the remaining Fabric checks.
 
-| Input | Decision | Result |
-| --- | --- | --- |
-| Four customer events | Latest date wins, then highest event ID | [Two customers](examples/success/2-customer.csv) |
-| Three subscriptions | Normalize plan names and verify customer references | [Three subscriptions](examples/success/2-subscription.csv) |
-| Retry of the same batch | Compare all values after a second upsert | Identical rows |
-| An extra subscription for C9 | Stop before writing either table | [Failed validation](examples/rejected/manifest.json) |
-
-## Review the actual change
-
-1. [Bronze](fabric/Bronze.Lakehouse/shortcuts.metadata.json) declares intended OneLake references directly. The example uses dummy IDs.
-2. [Customer SQL](silver/transformations/customer.sql) and [subscription SQL](silver/transformations/subscription.sql) contain the business decisions.
-3. [Shared code](silver/shared/runtime.py) handles contracts and Delta merge generation. [One notebook](fabric/ExecuteSilver.Notebook/notebook-content.py) runs both entities with writes off by default.
-4. [Local execution](demo.py) runs the same SQL and checks using SQLite. It substitutes CSV inputs and SQLite upserts for OneLake and Delta. [Test results](examples/tests.txt) cover that local path. Fabric deployment and Spark execution remain untested.
-5. [Agent skill](.github/skills/add-silver/SKILL.md) describes how to add the next entity. [PR checklist](.github/pull_request_template.md) and [CI](.github/workflows/check.yml) make the evidence reviewable.
-
-Try changing the late customer event in fixtures/customers.csv. Give it a newer date, run the demo again and compare the saved CSVs. The original evidence stays intact. Use synthetic data only. The demo intentionally copies inputs into each run directory.
+[Successful run](examples/success/manifest.json) · [Rejected run](examples/rejected/manifest.json) · [Shortcut comparison](docs/review.md#compare-two-shortcut-files) · [PR checklist](.github/pull_request_template.md)

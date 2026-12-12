@@ -1,11 +1,13 @@
 import json
 import shutil
+import sqlite3
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
 
 from demo import ROOT, run
-from silver.shared.runtime import sources
+from silver.shared.runtime import merge_sql, sources, ENTITIES
 
 
 class TestSilver(unittest.TestCase):
@@ -26,6 +28,35 @@ class TestSilver(unittest.TestCase):
                          ['S1,C1,PRO','S2,C1,STARTER','S3,C2,PRO'])
         for name in ('customer','subscription'):
             self.assertEqual((a/f'1-{name}.csv').read_bytes(), (a/f'2-{name}.csv').read_bytes())
+
+    def test_prior_customer_survives(self):
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('CREATE TABLE silver_customer(record_id TEXT, customer_name TEXT)')
+        db.execute("INSERT INTO silver_customer VALUES ('C88', 'Prior only')")
+        db.commit()
+        with patch('demo.sqlite3.connect', return_value=db):
+            out = run(self.root)
+        for attempt in (1, 2):
+            rows = (out/f'{attempt}-customer.csv').read_text().splitlines()
+            self.assertIn('C88,Prior only', rows)
+
+    def test_merge_preserves_unmatched(self):
+        for entity in ENTITIES:
+            self.assertNotRegex(merge_sql(entity).upper(), r'\b(DELETE|OVERWRITE|TRUNCATE)\b')
+
+    def test_entity_registration(self):
+        files = list((self.root/'silver/transformations').glob('*.sql'))
+        self.assertCountEqual(ENTITIES, [p.stem for p in files])
+        self.assertLess(ENTITIES.index('customer'), ENTITIES.index('subscription'))
+
+    def test_changed_input(self):
+        with (self.root/'fixtures/customers.csv').open('a') as f:
+            f.write('C1,New Winner,2026-02-01,1\nC1,Late Event,2025-01-01,999\n')
+        out = run(self.root)
+        for attempt in (1, 2):
+            self.assertEqual((out/f'{attempt}-customer.csv').read_text().splitlines(),
+                             ['record_id,customer_name', 'C1,New Winner', 'C2,Sol Reyes'])
 
     def reject(self, file, row, reason):
         with (self.root/'fixtures'/file).open('a') as f:

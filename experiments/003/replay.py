@@ -19,14 +19,16 @@ def apply(folder, patch):
     subprocess.run(['git', 'apply', '--whitespace=nowarn', str(patch)], cwd=folder, check=True)
 
 
-def customer(folder, label):
+def customer(folder, label, *, patches=HERE, follow_up=None):
     for file in git('ls-tree', '-r', '--name-only', base, '--', *plan['FILES']).decode().splitlines():
         dest = folder/file
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(git('show', base + ':' + file))
     apply(folder, HERE/'seed.patch')
     original = (folder/'test_demo.py').read_bytes()
-    patch = HERE/(label + '.patch')
+    patch = patches/(label + '.patch')
+    fixtures = [folder/'fixtures'/(name+'.csv') for name in ('customers','billing','subscriptions')]
+    common = {p:p.read_bytes() for p in fixtures}
     apply(folder, patch)
     result = dict(patch_sha256=hashlib.sha256(patch.read_bytes()).hexdigest())
 
@@ -37,6 +39,10 @@ def customer(folder, label):
     suite = run('-m', 'unittest', '-q')
     check(suite.returncode == 0, suite.stderr)
     result['submitted_tests_passed'] = int(re.search(r'Ran (\d+) tests', suite.stderr)[1])
+    # Use submitted fixtures for their suite and the same seed for all common checks.
+    submitted_data = {p:p.read_bytes() for p in fixtures}
+    for path, data in common.items():
+        path.write_bytes(data)
     test = folder/'test_demo.py'
     submitted = test.read_bytes()
     # The prewired third shortcut changes the original exact inventory assertion.
@@ -54,7 +60,6 @@ def customer(folder, label):
     for file in [folder/plan['RUNTIME'], *(folder/'silver/transformations').glob('*.sql')]:
         check((package/file.relative_to(folder)).read_bytes() == file.read_bytes(), str(file))
     result['package'] = "entities = runtime['ENTITIES']" in code and 'spark.sql(query)' in code
-    fixtures = [folder/'fixtures'/(name+'.csv') for name in ('customers','billing','subscriptions')]
     initial = [p.read_text().splitlines() for p in fixtures]
     expected = {name: list(csv.reader(git('show', base+':examples/success/1-'+name+'.csv')
                 .decode().splitlines())) for name in ('customer','subscription')}
@@ -109,9 +114,12 @@ def customer(folder, label):
     trial('blank_winner', billing=[' c1 ,  ,2026-03-01,22'], bad=True)
     trial('orphan', subs=['S4, c9 ,pro'], bad=True)
     result['cases'] = cases
-    # Follow-up after blind scoring. Restore the submitted fixture before each probe.
-    for path, rows in zip(fixtures, initial):
-        path.write_text('\n'.join(rows) + '\n')
+    if follow_up:
+        for path, data in common.items():
+            path.write_bytes(data)
+        result['follow_up'] = follow_up(folder, run)
+    for path, data in submitted_data.items():
+        path.write_bytes(data)
     notebook = folder/'fabric/ExecuteSilver.Notebook/notebook-content.py'
     source = notebook.read_text()
     call = 'lambda q: spark.sql(q).count()'
@@ -123,6 +131,12 @@ def customer(folder, label):
         'skip_orphan': "'left join candidate_customer' in q.lower()",
     }.items():
         notebook.write_text(source.replace(call, f'lambda q: 0 if {condition} else spark.sql(q).count()'))
+        if key == 'skip_billing_duplicate' and 'bronze_customer_events' in source:
+            # W groups both feeds together. Retain CRM (priority zero) in this check.
+            old = 'GROUP BY source_priority,'
+            new = 'WHERE source_priority = 0 GROUP BY source_priority,'
+            replacement = f'lambda q: spark.sql(q.replace({old!r}, {new!r})).count()'
+            notebook.write_text(source.replace(call, replacement))
         probe = run('-m', 'unittest', '-q')
         if probe.returncode:
             check('FAIL:' in probe.stderr and 'ERROR:' not in probe.stderr, probe.stderr)
