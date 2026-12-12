@@ -29,7 +29,7 @@ class InventoryTests(unittest.TestCase):
         subprocess.run([sys.executable, REPLAY, trial], check=True, capture_output=True)
         self.assertEqual({p.name for p in trial.iterdir()}, {'target', 'output', 'review-fabric'})
         skill = trial / 'review-fabric'
-        self.assertEqual(len(list(skill.glob('references/*.md'))), 4)
+        self.assertTrue((skill / 'references/ado-work-orders.md').is_file())
         self.assertTrue((skill / 'SKILL.md').is_file())
         self.target = trial / 'target'
         data = json.loads(self.cli('--links'))
@@ -40,7 +40,9 @@ class InventoryTests(unittest.TestCase):
 
     def test_private_output(self):
         out = self.work / 'review'
-        self.assertIn('SKILL.md', self.cli('--prepare', out))
+        prompt = self.cli('--prepare', out)
+        for text in ('SKILL.md', 'current branch', 'report.md', 'backlog.md', 'backlog.json'):
+            self.assertIn(text, prompt)
         self.assertEqual(json.loads((out / 'summary.json').read_text()), json.loads(self.cli()))
         self.cli('--prepare', out, error=True)
         self.cli('--prepare', self.target / 'inside', error=True)

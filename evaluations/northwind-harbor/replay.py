@@ -46,6 +46,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     root = prepare(args.destination)
     print(f'Open only {root} in a fresh agent session.')
-    print('Perform the full audit in review-fabric/SKILL.md on target. Use only those two inputs. '
+    print('Perform the full audit in review-fabric/SKILL.md on target branch main. Use only those two inputs. '
           'Write the requested deliverables into output. Do not inspect any other '
           'directories, use network, run target code, delegate or publish.')
