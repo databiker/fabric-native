@@ -2,6 +2,9 @@
 import re
 from uuid import UUID
 
+# Execution order is shared. Customer must be available for the orphan check.
+ENTITIES = ('customer', 'subscription')
+
 
 def sources(entries):
     names = []

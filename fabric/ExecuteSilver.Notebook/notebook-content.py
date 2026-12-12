@@ -23,7 +23,7 @@ from uuid import uuid4
 release = Path('/lakehouse/default/Files/fabric-native')
 runtime = runpy.run_path(str(release / 'silver/shared/runtime.py'))
 metadata = json.loads((release / 'fabric/Bronze.Lakehouse/shortcuts.metadata.json').read_text())
-entities = ('customer', 'subscription')
+entities = runtime['ENTITIES']
 run_id = uuid4().hex
 audit = release.parent / 'fabric-native-runs' / run_id
 audit.mkdir(parents=True)

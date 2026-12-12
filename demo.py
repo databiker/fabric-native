@@ -9,7 +9,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from silver.shared.runtime import sources, verify
+from silver.shared.runtime import ENTITIES, sources, verify
 
 ROOT = Path(__file__).resolve().parent
 
@@ -51,7 +51,7 @@ def run(root=ROOT, output=None):
         for attempt in (1,2):
             with db:
                 counts = {}
-                for entity in ('customer','subscription'):
+                for entity in ENTITIES:
                     sql = (base/'silver/transformations'/(entity+'.sql')).read_text()
                     db.execute(f'DROP TABLE IF EXISTS candidate_{entity}')
                     db.execute(f'CREATE TEMP TABLE candidate_{entity} AS '+sql)
