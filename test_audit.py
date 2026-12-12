@@ -71,7 +71,16 @@ class ReviewTests(unittest.TestCase):
         activities = [dict(type='TridentNotebook', policy=dict(retry=2))]
         self.put('run.DataPipeline/pipeline-content.json', dict(properties=dict(activities=activities)))
         self.assertEqual(self.rules(), ['single-notebook'])
-        self.assertIn('recovery', '\n'.join(markdown(audit(self.root))))
+        report = '\n'.join(markdown(audit(self.root)))
+        for term in ('recovery', 'effective identity', 'lakehouse binding', '2 retries'):
+            self.assertIn(term, report)
+
+    def test_dynamic_retry_is_unknown(self):
+        path = 'run.DataPipeline/pipeline-content.json'
+        self.put(path, dict(activities=[dict(type='Notebook', policy=dict(retry={'value':'private'}))]))
+        result = audit(self.root)
+        self.assertIn('runtime', result['review'][0]['observation'])
+        self.assertNotIn('private', json.dumps(result))
 
     def test_unreadable_patterns_disclosed(self):
         self.put('bad.json', '{')

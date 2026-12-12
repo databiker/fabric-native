@@ -48,6 +48,13 @@ class TestSilver(unittest.TestCase):
     def test_missing_name(self):
         self.reject('customers.csv','C3, ,2026-01-03,5','name')
 
+    def test_exported_target_type(self):
+        self.entries[0]['target']['type'] = 'OneLake'
+        self.assertEqual(sources(self.entries), ['customers', 'subscriptions'])
+        self.entries[0]['target']['type'] = 'AmazonS3'
+        with self.assertRaises(ValueError):
+            sources(self.entries)
+
     def test_shortcut_removal(self):
         with self.assertRaises(ValueError):
             sources(self.entries[:1])

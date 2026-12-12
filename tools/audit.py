@@ -158,11 +158,19 @@ def audit(root):
                     else:
                         item['activities'] = len(acts)
                         if len(acts) == 1 and isinstance(acts[0], dict) and str(acts[0].get('type')).lower() in ('tridentnotebook','notebook'):
+                            observation = 'One top-level activity invokes a notebook.'
+                            policy = acts[0].get('policy')
+                            if isinstance(policy, dict) and 'retry' in policy:
+                                retries = policy['retry']
+                                if type(retries) is int and 0 <= retries <= 1000:
+                                    observation += f' Its policy specifies {retries} retries.'
+                                else:
+                                    observation += ' Verify the retry setting at runtime.'
                             add('single-notebook', 'factory', [path],
-                                'One top-level activity invokes a notebook.',
+                                observation,
                                 'Which operational behavior does this pipeline supply?',
-                                'Compare trigger, permissions, parameters, retries and recovery to a direct schedule.',
-                                'A caller, shared operational policy or recovery requirement depends on it.')
+                                'Compare effective identity, lakehouse binding, parameters, trigger, retries and recovery to a direct schedule.',
+                                'A workspace identity, caller, operational policy or recovery requirement depends on it.')
                 if category != 'pipeline':
                     for key in records(obj):
                         (native if category == 'shortcuts' else custom)[key].append(path)

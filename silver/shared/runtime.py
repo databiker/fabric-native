@@ -12,7 +12,8 @@ def sources(entries):
         name = entry["name"]
         if not re.fullmatch("[a-z][a-z0-9_]*", name) or name in names:
             raise ValueError("Unsafe or duplicate shortcut name")
-        if entry["path"] != "Tables" or set(entry["target"]) != {"oneLake"}:
+        if entry["path"] != "Tables" or (set(entry["target"]) - {"type"} != {"oneLake"}
+                or str(entry["target"].get("type", "OneLake")).lower() != "onelake"):
             raise ValueError("Expected a OneLake table")
         target = entry["target"]["oneLake"]
         for key in ("workspaceId", "itemId"):

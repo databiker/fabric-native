@@ -57,6 +57,34 @@ A work order supplies the source, question and reason. Discovery traces dependen
 
 For a migration, start from the report and semantic model, identify the dependency gap, reuse or extend the platform, reconnect the model, compare representative outputs and write a recovery procedure. A successful build proves little about analytical parity. Save the baseline, observations, discrepancies and owner decision. Keep real operational evidence in an approved restricted store. Git should contain reproducible synthetic examples and links to authorized evidence.
 
+## 6 · What could change the recommendation?
+
+Reviewed against [Fabric release notes](https://learn.microsoft.com/en-us/fabric/fundamentals/whats-new) and feature documentation on December 11, 2026. Confirm availability and settings in the target environment.
+
+### Bronze · Can the agent safely edit the native definition?
+
+[Git sync applies the incoming set](https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-git-deployment-pipelines). Run the [shortcut comparison](review.md#compare-two-shortcut-files) before sync. Check for workspace-only changes. During deployment, same-workspace OneLake references can remap, while external shortcuts can keep the same target across stages. Verify the resolved source with the actual reader. Shortcut transformation definitions are outside this Git coverage.
+
+The [definition example](https://learn.microsoft.com/en-us/rest/api/fabric/articles/item-management/definitions/lakehouse-definition) includes a OneLake type label and supports a zero workspace GUID for the current workspace. The synthetic runner accepts the label and deliberately requires explicit external IDs and simple table paths. Those restrictions belong to this example.
+
+### Silver · Could a materialized lake view replace the notebook?
+
+Try a deterministic projection first. Preserve the dimension grain, winning event and handling of ambiguous ties. The [customer query](../silver/transformations/customer.sql) uses a window function. Under the documented [refresh rules](https://learn.microsoft.com/en-us/fabric/data-engineering/materialized-lake-views/refresh-materialized-lake-view), that calls for full refresh. Compare actual refresh history, capacity and latency on representative updates before choosing it.
+
+Use [view constraints](https://learn.microsoft.com/en-us/fabric/data-engineering/materialized-lake-views/data-quality) for row conditions where supported. A dropped row changes the business result. Prove that ambiguous winners and unmatched subscriptions still block publication. Replay a late event and an orphan, then compare keys, counts and consumer-visible results.
+
+### Pipeline · What would disappear with one activity?
+
+Check the [notebook connection](https://learn.microsoft.com/en-us/fabric/data-factory/notebook-activity) for workspace identity. Check the [schedule owner and editor](https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook) before switching triggers. Verify effective read and write access. Inspect [native retries](https://learn.microsoft.com/en-us/fabric/data-factory/activity-retries) before adding a custom retry loop. After a partial write, test that restarting cannot duplicate results. A transient timeout and a rejected business key need different responses.
+
+### Notebook · Can the supporting files move with it?
+
+Inspect [auto-binding and built-in Resources settings](https://learn.microsoft.com/en-us/fabric/data-engineering/notebook-source-control-deployment). In a disposable workspace verify the actual write destination and the version of the SQL and Python loaded. Built-in resources can be tracked through Git when enabled. Verify the promotion path separately. Our example reads lakehouse Files, so it still requires the [staging step](sandbox.md).
+
+### Workshop · Does a custom skill earn its place?
+
+Compare the task with the approved version of [Microsoft’s Fabric skills](https://learn.microsoft.com/en-us/fabric/fundamentals/skills-for-fabric-discover). Read the relevant instructions first. Keep local rules for grain, access boundaries, evidence and recovery. If two skills cover the same authoring steps, run the [same task and exception](review.md#4--test-a-proposed-simplification) with each before removing either. Record the version tested. No installation is needed for this review.
+
 ## References
 
 - [Lakehouse Git and deployment behavior](https://learn.microsoft.com/fabric/data-engineering/lakehouse-git-deployment-pipelines) and [shortcut definition schema](https://learn.microsoft.com/rest/api/fabric/articles/item-management/definitions/lakehouse-definition)

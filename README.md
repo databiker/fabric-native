@@ -4,7 +4,7 @@
 
 Use this workshop to review a Microsoft Fabric repository alongside the instructions, tools and automation its agents rely on. Start with one real change. Look for work an agent could avoid, then test whether removing it preserves the outcome.
 
-[Review another repository](docs/review.md) · [See the first experiment](experiments/001/README.md) · [Read the architecture decisions](docs/decisions.md)
+[Start a 30-minute review](docs/review.md) · [Compare shortcut files](docs/review.md#compare-two-shortcut-files) · [See the first experiment](experiments/001/README.md) · [Read the architecture decisions](docs/decisions.md)
 
 ## Try it
 

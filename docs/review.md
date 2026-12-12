@@ -2,6 +2,14 @@
 
 Keep Fabric Native alongside the target in an approved environment. You can start with a terminal and Python 3.10+. No installation in the target, network service, API key or Fabric connection is needed for the scan.
 
+## First 30 minutes
+
+Pick one recently completed change with a known outcome. Keep the outcome hidden until the agent has made its recommendation. Use the same task if you repeat the review.
+
+- **5 minutes** · Choose a Bronze source feeding a shared Silver dimension. Identify the base and proposed revisions. Use separate local checkouts if available.
+- **15 minutes** · Run the scan and prompt below. Trace one change through the product, agent instructions and execution path. Use the [Fabric decision checks](decisions.md#6--what-could-change-the-recommendation) only where relevant.
+- **10 minutes** · Compare with the actual diff and test evidence. Record one thing to keep, one change worth testing and what would make you reject it. If evidence is missing, record the question instead.
+
 ## 1 · Inspect the target
 
 From the root of Fabric Native, replace the second path with the repository to review.
@@ -12,6 +20,24 @@ python -I -B tools/audit.py "../target-repo" --json
 ```
 
 The first command prints review questions and evidence locations. The second includes the file inventory. Output goes to the terminal. To preserve a report, redirect it to a private location outside both repositories. Paths and filenames can be sensitive. Keep work code, results, links, identifiers and prompts inside the approved environment.
+
+### Compare two shortcut files
+
+For a Bronze change, point this command at the complete files for **the same lakehouse** in the approved base and proposed checkouts. Replace the example paths.
+
+```sh
+python -I -B tools/shortcut_diff.py "../base/Bronze.Lakehouse/shortcuts.metadata.json" "../proposed/Bronze.Lakehouse/shortcuts.metadata.json"
+```
+
+The comparison matches exact destination path and name. It ignores array order and reports a rename as a removal and addition. Output includes destination names and paths. It omits target values. Keep it local.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | Unchanged or additions only. Check intended targets, access and stage mapping. |
+| 1 | A removal or changed definition needs review. Inspect the actual diff before sync. |
+| 2 | Comparison unavailable. Check for missing files, malformed input or duplicate destinations. Investigate a deleted file explicitly. |
+
+This is a structural comparison. It cannot validate the Fabric schema, resolve variable values or see workspace drift. Compare the live shortcut set with the proposed set before promotion. A new shortcut in the workspace alone could be missing from both files.
 
 ## 2 · Ask the agent to trace a change
 
@@ -32,7 +58,7 @@ For a narrower review, replace the task with one question.
 | A native OneLake shortcut and another JSON record have the same destination path, name, workspace, item and target path | Whether both are hand-edited, whether one is generated, and who owns environment mapping |
 | Two Python files contain the same ordered sequence of at least two SQL file stems | Whether each list controls execution or one is an independent expectation |
 | A skill lacks a simple trigger, repeats a long line elsewhere or references a missing local file | Whether discovery or task completion suffers and what must stay for safety |
-| A pipeline has one top-level notebook activity | Whether it provides retries, an operational boundary, parameters or a shared entry point |
+| A pipeline has one top-level notebook activity | Whether the effective identity, lakehouse binding, retry behavior and callers survive a move to a direct schedule |
 
 A skill reference next to a finding is a clue. Read it before claiming a dependency. A scheduling configuration with no matching native record is deliberately left alone. Distinct schemas, generated code and indirect references can escape these checks.
 
