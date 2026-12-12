@@ -1,6 +1,12 @@
 # Fabric Native
 
-Review a Microsoft Fabric repository and the workshop agents use to change it. Trace one business outcome through data, automation and release checks. Decide what to fix first, what to simplify and which safeguards to keep.
+Fabric Native helps teams improve how reliably agents deliver trusted Microsoft Fabric data products. It reviews both the product and the workshop that produces it — the instructions, tools, tests and release checks agents rely on.
+
+**What gets in the way of reliable delivery, and how would we know a change helped?**
+
+For example, if a late update can overwrite a newer Silver customer record, trace how the notebook chooses a winner and why the release checks let it through. Propose the smallest fix and an independent test that fails before the fix and passes afterward. Keep the safeguards that already work.
+
+The [Copilot instructions](.github/copilot-instructions.md) set the principles for this repository. One skill, [review-fabric](.github/skills/review-fabric/SKILL.md), conducts a read-only review. It distinguishes observed problems from hypotheses and proposes ways to verify improvements. Running experiments and making changes are separate work.
 
 ## Start a review
 
@@ -10,11 +16,11 @@ Open a trusted copy of Fabric Native alongside the target checkout in your appro
 python -I -B tools/inventory.py ../target-repo --prepare ../private-review
 ```
 
-Paste the printed prompt into your coding agent. The command creates a new folder outside both checkouts with a small inventory. The agent writes phase notes, **report.md** with evidence and a recommendation, and **backlog.md** with ordered changes and acceptance tests. Keep these private. The review is read-only and cannot establish live workspace behavior.
+The command creates a new folder outside both checkouts with a small inventory. In the GitHub Copilot app, open Fabric Native and paste the printed prompt. The agent writes phase notes, **report.md** with evidence and a recommendation, and **backlog.md** with ordered changes and acceptance tests. Keep these private. Repository evidence alone cannot establish live workspace behavior.
 
-For a focused question, point the agent at [review-fabric](.github/skills/review-fabric/SKILL.md) directly. The whole skill folder is portable. The inventory tool is optional.
+For a focused question, ask directly. The whole skill folder is portable. The inventory tool is optional.
 
-> Review ../target-repo using review-fabric. Does the Silver customer dimension handle late updates correctly? Return findings inline.
+> Use review-fabric on ../target-repo. Can a late update overwrite a newer Silver customer record? Would our release checks catch it? Show the evidence and propose a test. Return findings inline.
 
 ## Large repositories
 
