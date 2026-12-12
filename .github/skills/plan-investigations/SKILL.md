@@ -25,3 +25,13 @@ For each lead and again before dispatch, search titles, bodies and comments acro
 Use the [investigation template](../../ISSUE_TEMPLATE/investigation.md). Include a stable evidence link, a neutral question, the consequence and what would settle it. Record related IDs in the note. Use Later for an incidental observation, Ready for work worth picking up now and Blocked for a missing input. After lists prerequisite issue numbers separated by commas or none. A closed prerequisite still needs a usable answer.
 
 Return the ranked queue and proposed reuse, comment, link or create actions. Explain which question comes first and why. Leave implementation and ADO planning for accepted recommendations. A planning request stops before investigation.
+
+## Revisit parked questions
+
+When selection has exhausted Ready work, use the existing discovery map and matching rules. Review one page of in-scope Later issues, starting with changed evidence or a newly resolved prerequisite. Resume from the last checkpoint for the rest. An empty queue alone gives no reason to promote anything.
+
+- Recheck the actual issue, comments, related changes, prior decisions and dependencies. A Later label in a preview tells you nothing about those checks. Exclude assigned, answered, superseded, blocked or disputed work and anything with incomplete evidence.
+- Ask what decision can now be made and what concrete check has become possible since the question was parked. Rank by the usual planning criteria. If nothing changed, leave it parked.
+- Recommend at most one existing ID privately. Give the new evidence, decision and next check. Otherwise report why nothing is ready. Keep the page position, ID and decisive evidence in the [checkpoint](../review-factory/references/state.md). Suppress repeats when a prior recommendation is visible and the evidence is unchanged. If prior records are missing, disclose that limit.
+
+Stop here. The operator or a coordinator explicitly authorized to change stages can move the issue to Ready under the [tracker rules](../review-factory/references/tracker.md). A later pickup must repeat the normal selection and ownership checks.

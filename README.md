@@ -35,6 +35,10 @@ Use [these distinctions](.github/skills/review-factory/references/relationships.
 
 The agent can [trace a worker's steps](.github/skills/trace-agent-work/SKILL.md), [read the workshop document by document](.github/skills/inspect-workshop/SKILL.md), [question the product and method](.github/skills/investigate-product/SKILL.md) or [look for simpler work](.github/skills/simplify-work/SKILL.md). A [fresh reviewer](.github/agents/challenge-finding.agent.md) challenges consequential findings where supported. Without delegation, the agent labels self-review.
 
+## What if nothing is ready?
+
+When asked to pick the next investigation, the coordinator checks whether new evidence makes a parked question worth revisiting. It can recommend one existing issue and explain why now, then stops. Moving it to Ready requires explicit authority. A queue preview only reports current candidates and holds.
+
 ## When would research help?
 
 Suppose two agents both pick up the same issue. Would assigning it to yourself prevent that? [Investigation #8](https://github.com/databiker/the-way-we-improve/issues/8) led us to check GitHub’s [assignment rules](https://docs.github.com/en/rest/issues/assignees#add-assignees-to-an-issue). GitHub allows multiple assignees. Without a single coordinator controlling starts or a verified exclusive claim, the agent should only preview the queue.
