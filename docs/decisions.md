@@ -1,0 +1,65 @@
+# Architecture decisions and open questions
+
+This is a record of the design discussion and the choices in this example. It does not describe an existing tenant or imply organizational approval.
+
+## 1 · Bronze owns the connection to the source
+
+**Decision.** Start with the [native Lakehouse shortcut definition](../fabric/Bronze.Lakehouse/shortcuts.metadata.json). The agent discovers dependencies, looks for a reusable shortcut and checks whether a work order already covers it. If source access is missing, link the access request to the implementation task. Prefer workspace identity when supported by the source and organization. Evaluate a service principal only where necessary. Test with the identity that will actually read the data.
+
+**Why.** A second registry that repeats locations, names and IDs creates two places that can disagree. Git provides history and the pull request shows the proposed change. Fabric applies the definitions on synchronization. A missing entry can remove an existing shortcut. Compare the entire previous and proposed sets, including renames and target changes. Never replace a real lakehouse file with the small sample.
+
+**Reconsider when** a single declaration must generate many physical targets, or a separate catalog holds business ownership and policy that cannot live in native definitions. Keep one authoritative owner per property. If a generator owns the output, enforce a clean regeneration diff and stop hand editing that output.
+
+**Validation boundary.** Offline tests cover the two example names, ID shape, uniqueness and expected paths. They cannot establish that GUIDs resolve to the intended source, data is current, the identity can read it, or that unrelated shortcuts have survived. Check those from a feature workspace before promotion and compare the deployed references afterward.
+
+## 2 · Silver owns shared definitions and grain
+
+**Decision.** Use one reusable notebook to run independently reviewable SQL transformations. Keep custom PySpark available for logic that SQL expresses poorly. Put row selection, mappings, joins, casts and business rules in the entity code. The customer example resolves ties using an event identifier. The engine can provide a reusable deduplication function, but only the source contract can decide which row wins.
+
+**Why.** The alternatives were a notebook per table with duplicated plumbing, and a configuration interpreter implementing expressions, joins and ordering. The former spreads fixes across dozens of notebooks. The latter introduces another transformation language to learn, test and debug. A skill can help author native code. Deterministic checks still decide whether it meets the contract.
+
+**Runtime.** Share merge, key checks, logging and failure handling. Pass runtime choices like run date and write mode as parameters. Persist watermarks and retry state in an operational store with atomic updates. Keep this state outside source control. The sample reads full snapshots and upserts without deletes. It does not implement watermarks, slowly changing dimensions or incremental reconciliation. A late older row in a partial batch would require a version-aware merge against the target.
+
+**Reconsider when** all sources follow the same stable pattern and only names and keys vary. A small parameter table can then drive execution. Split the shared notebook when independent scaling, ownership, permissions, failure isolation or incompatible runtimes justify the split. Compare these choices on representative workloads before migrating an entire estate.
+
+## 3 · Keep configuration where it changes execution
+
+| Concern | Preferred home | Reason |
+| --- | --- | --- |
+| Authoring conventions | [Agent skill](../.github/skills/add-silver/SKILL.md) | Gives the agent a repeatable process without adding a runtime dependency |
+| Deployed item definition | Native Fabric artifact in Git | Review the actual artifact being changed |
+| Shared behavior | Reusable libraries | Fix and test a behavior once |
+| Entity-specific semantics | SQL or PySpark | Review the logic next to its tests |
+| Environment targets | Fabric Variable Library where supported | Keep stage differences explicit and connections out of source |
+| Batch selection and scheduling | Pipeline parameters or an operational table | The same artifact can run with different inputs |
+| Progress, audit and replay | Durable runtime tables or files | A retry needs prior state even when the code is unchanged |
+| Credentials | Managed connections and approved secret stores | Keep credentials out of Git, logs, prompts and evidence |
+
+Ask whether a configuration field still earns its keep if an agent can reliably author the underlying artifact. Keep it if operations needs to change that value independently, or if it encodes a real contract consumed by multiple systems.
+
+## 4 · Extend the pattern beyond Silver
+
+These are proposals. The runnable example ends at Silver.
+
+| Area | First implementation to try | What must be proven |
+| --- | --- | --- |
+| Gold data products | Reviewable SQL views, tables or procedures for a consumption grain | Reconcile totals, security, freshness and downstream performance |
+| Materialized Lake Views | Pilot a supported SQL transformation with managed dependencies | Verify refresh mode for the actual SQL, workspace support, cost and lifecycle. Do not assume window functions qualify for incremental refresh |
+| Semantic models | Edit native TMDL measures, tables and relationships in Git | Load and validate the definition, test DAX parity and RLS under the intended identities |
+| Orchestration | Edit pipeline-content.json and use notebook parameters | Verify item references, retries, permissions and environment binding after deployment |
+| Environment promotion | Variable Library value sets and supported native remapping | Test target resolution in each stage. External shortcuts may retain their original targets. Same-workspace automatic remapping does not create missing target tables |
+| Data quality | Versioned executable assertions near the transformations | Demonstrate rejection, diagnostic evidence and recovery |
+| Documentation | Generate descriptions and lineage from actual artifacts | Verify against the deployed result. Keep human rationale and ownership explicit |
+
+## 5 · Delivery and evidence
+
+A work order supplies the source, question and reason. Discovery traces dependencies and checks for existing shared assets. Planning links existing work and separates access blockers from engineering. Execution proposes a small diff with tests. Review checks contracts and the deployment plan. Optimization removes steps only after equivalent results have been demonstrated.
+
+For a migration, start from the report and semantic model, identify the dependency gap, reuse or extend the platform, reconnect the model, compare representative outputs and write a recovery procedure. A successful build proves little about analytical parity. Save the baseline, observations, discrepancies and owner decision. Keep real operational evidence in an approved restricted store. Git should contain reproducible synthetic examples and links to authorized evidence.
+
+## References
+
+- [Lakehouse Git and deployment behavior](https://learn.microsoft.com/fabric/data-engineering/lakehouse-git-deployment-pipelines) and [shortcut definition schema](https://learn.microsoft.com/rest/api/fabric/articles/item-management/definitions/lakehouse-definition)
+- [Notebook definitions](https://learn.microsoft.com/rest/api/fabric/articles/item-management/definitions/notebook-definition) and [parameters](https://learn.microsoft.com/fabric/data-engineering/author-execute-notebook)
+- [Pipeline definitions](https://learn.microsoft.com/rest/api/fabric/articles/item-management/definitions/datapipeline-definition) and [Variable Library lifecycle](https://learn.microsoft.com/fabric/cicd/variable-library/variable-library-cicd)
+- [Materialized Lake View refresh](https://learn.microsoft.com/fabric/data-engineering/materialized-lake-views/refresh-materialized-lake-view) and [TMDL](https://learn.microsoft.com/power-bi/transform-model/desktop-tmdl-view)
