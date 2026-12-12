@@ -4,7 +4,7 @@ Find out what it takes for an agent to deliver a reliable Microsoft Fabric chang
 
 ## Start in GitHub Copilot
 
-Open a trusted checkout of Fabric Native in your approved work environment. Keep this repository separate from the one being reviewed. Give the session approved read-only access to the target checkout and its revision metadata. Keep the [skills](.github/skills) and [reviewer](.github/agents/challenge-finding.agent.md) together under .github. Copying just the entry skill will leave out the investigators.
+Open a trusted checkout of Fabric Native in your approved work environment. Keep this repository separate from the one being reviewed. Give the session approved read-only access to the target checkout and its revision metadata. Keep the [skills](.github/skills), [issue template](.github/ISSUE_TEMPLATE/investigation.md) and [reviewer](.github/agents/challenge-finding.agent.md) together under .github. Copying just the entry skill will leave out the investigators.
 
 > Use review-fabric to evaluate ../target-repo on branch develop.
 
@@ -14,7 +14,23 @@ That's enough for a general review. For a specific decision, add a question.
 
 The reviewer needs a verified commit. A branch name in a URL or an unverified folder is insufficient. Use your organization's approved permissions and sandbox. Written instructions alone cannot enforce isolation. No target scripts, live Fabric access, ADO credentials or installations are required for the review.
 
-## What happens
+## Work in stages
+
+Use the same repository and branch for each request. For a later session, supply the saved checkpoint or approved tracker.
+
+| Ask review-fabric to… | What happens |
+| --- | --- |
+| [Discover](.github/skills/discover-repo/SKILL.md) | Map the repository, ordinary assignments, existing issues, decisions and gaps. Stop before recommending changes. |
+| [Plan investigations](.github/skills/plan-investigations/SKILL.md) | Rank questions. Search open and closed issues, comments and PRs. Reuse a match, add new evidence, link a related question or draft an issue. Stop before executing. |
+| [Preview or run the next investigation](.github/skills/run-investigations/SKILL.md) | Check prerequisites, scope and ownership. Take one ready question, challenge the answer and record it against the same ID. Resume from a checkpoint or request a bounded batch. |
+
+> Discover and plan only. Use the existing tracker for context. Keep the proposed issues private.
+
+An [investigation](.github/ISSUE_TEMPLATE/investigation.md) starts with a target, question and note. **Later** parks an observation without interrupting the current investigation. **Ready** means a question is worth answering next. **After** lists only genuine prerequisites. A related issue can proceed independently. A finding belongs on its investigation. A new question goes through the same search before it joins the queue.
+
+Posting requires an explicit destination and permission. The [tracker rules](.github/skills/review-fabric/references/tracker.md) apply even to follow-ups. Keep private work in its own approved environment. If history is unavailable the coordinator returns drafts for reconciliation. No scheduled worker is installed.
+
+## How questions are investigated
 
 The active Copilot agent uses [review-fabric](.github/skills/review-fabric/SKILL.md) to choose questions from evidence at that commit. It can use several techniques on the same assignment.
 
@@ -43,3 +59,11 @@ When a finding is worth pursuing, ask “Turn F1 into Azure Boards work orders.�
 ## Optional tools
 
 For an approved local checkout, run `python -I -B tools/inventory.py ../target-repo` yourself for counts and the largest folders. Use `--scope FOLDER --list` or `--links` for pages of paths or static references. Results describe local files and must be checked against the reviewed commit. See [design notes](docs/design.md) for sources, limitations and how to assess a review on real work.
+
+For a quick eligibility check, use an approved JSON export of issues from **one** repository, including closed issues and the fields number, title, body, state and assignees.
+
+```sh
+python -I -B tools/queue_preview.py --limit 5 < ../private-review/issues.json
+```
+
+This offline filter returns candidate numbers in ascending order and reasons for holds. It cannot see new comments, verify answers, prioritize by impact or claim an issue. The coordinator rechecks those before dispatch.

@@ -1,0 +1,9 @@
+# Keep issues useful
+
+The coordinator alone may write to an explicitly authorized investigation tracker. Repository access does not authorize posting. Default to private drafts. Keep all work information inside its approved boundary. Never post another repository's internal names, links, evidence or findings to Fabric Native. Use only public repository evidence for public self-review.
+
+Use local IDs for private notes. For GitHub use the investigation template. The title prefix identifies queue items. Stage is Later, Ready, Active, Blocked or Answered. After contains only prerequisites. For an authorized shared run use the tracker's exclusive assignment capability or a single designated coordinator with a verified claim. A comment alone is not a lock. When no safe claim is possible, preview only.
+
+Immediately before any authorized write, recheck the matching issue, comments, recent creations and related work. Prefer a new evidence comment over rewriting someone else's text. Only change stage or assignment with explicit authority. Verify the saved ID and content, then record it in the checkpoint. If the write outcome is ambiguous, read back before any retry. Never edit policy, close issues or approve changes.
+
+If tracker access, permissions or history are incomplete, keep a private outbox of proposed actions keyed by repository, question and evidence. Reconcile again before publishing. An empty search after an error does not establish that there are no prior issues.

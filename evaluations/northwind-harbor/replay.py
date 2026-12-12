@@ -35,7 +35,7 @@ def prepare(dest):
     if sha != COMMIT:
         raise ValueError('Unexpected snapshot identifier')
     git('update-ref', 'HEAD', COMMIT)
-    for folder in ('skills', 'agents'):
+    for folder in ('skills', 'agents', 'ISSUE_TEMPLATE'):
         shutil.copytree(HERE.parents[1]/'.github'/folder, dest/'.github'/folder)
     (dest/'output').mkdir()
     return dest

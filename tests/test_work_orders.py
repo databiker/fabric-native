@@ -92,7 +92,7 @@ class WorkOrders(unittest.TestCase):
                 target = (page.parent / link).resolve()
                 self.assertTrue(target.is_relative_to(package) and target.is_file(), link)
                 pending.append(target)
-        self.assertEqual(seen, {p for d in ('skills', 'agents')
+        self.assertEqual(seen, {p for d in ('skills', 'agents', 'ISSUE_TEMPLATE')
                                for p in (package / d).rglob('*.md')})
 
     def test_reviewer_is_read_only(self):
