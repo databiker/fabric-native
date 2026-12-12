@@ -88,9 +88,12 @@ class WorkOrders(unittest.TestCase):
             body = page.read_text(encoding='utf8')
             if page.name == 'SKILL.md':
                 self.assertIn('name: ' + page.parent.name + '\n', body)
-            for link in re.findall(r'\]\(([^)]+\.md)\)', body):
+            for link, heading in re.findall(r'\]\(([^)#]+\.md)(?:#([^)]+))?\)', body):
                 target = (page.parent / link).resolve()
                 self.assertTrue(target.is_relative_to(package) and target.is_file(), link)
+                if heading:
+                    headings = re.findall(r'^#+ (.*)$', target.read_text(encoding='utf8'), re.M)
+                    self.assertIn(heading, [h.lower().replace(' ', '-') for h in headings])
                 pending.append(target)
         self.assertEqual(seen, {p for d in ('skills', 'agents', 'ISSUE_TEMPLATE')
                                for p in (package / d).rglob('*.md')})

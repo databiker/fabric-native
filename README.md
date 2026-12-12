@@ -37,7 +37,7 @@ The active Copilot agent uses [review-fabric](.github/skills/review-fabric/SKILL
 | Question | How it investigates |
 | --- | --- |
 | What does an agent actually have to do? | [Trace agent work](.github/skills/trace-agent-work/SKILL.md) reconstructs the route, counts transitions and compares equivalent outcomes. |
-| Which information changes a decision? | [Inspect workshop](.github/skills/inspect-workshop/SKILL.md) accounts for documents and skills in batches, including gaps. |
+| Which information changes a decision? | [Inspect workshop](.github/skills/inspect-workshop/SKILL.md) asks why each document exists, follows its links and shows where two readers might take different actions. |
 | What makes those steps necessary? | [Investigate Fabric](.github/skills/investigate-fabric/SKILL.md) follows the underlying design, checks and recovery path. |
 | What could we make simpler? | [Simplify work](.github/skills/simplify-work/SKILL.md) tries removing a step, finishing one small piece, moving a decision to its proper owner, preventing conflicting work or rewriting unclear instructions. |
 | What might disprove the recommendation? | [Challenge finding](.github/agents/challenge-finding.agent.md) independently checks sources and looks for a safeguard the proposed shortcut would lose. |

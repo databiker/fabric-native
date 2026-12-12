@@ -30,7 +30,7 @@ For a general review, examine workshop documents in batches alongside a real wor
 - [Investigate Fabric](../investigate-fabric/SKILL.md) to explain why the design requires those steps and what happens after failure.
 - [Compare alternatives](references/experiments.md) when a material question remains open.
 
-Keep a short queue ranked by what could change the recommendation. Follow unexpected evidence. Merge related questions. For multiple batches or saved work, use [checkpoints](references/state.md) from the first batch. Stop when more work is unlikely to change the decision or resources run short. Mark gaps and leave a way to resume.
+Keep a short queue ranked by what could change the recommendation. Follow unexpected evidence. Reuse the same question. Link distinct questions that share a cause. For multiple batches or saved work, use [checkpoints](references/state.md) from the first batch. Stop when more work is unlikely to change the decision or resources run short. Mark gaps and leave a way to resume.
 
 ## Divide the work
 
