@@ -35,6 +35,12 @@ Use [these distinctions](.github/skills/review-factory/references/relationships.
 
 The agent can [trace a worker's steps](.github/skills/trace-agent-work/SKILL.md), [read the workshop document by document](.github/skills/inspect-workshop/SKILL.md), [question the product and method](.github/skills/investigate-product/SKILL.md) or [look for simpler work](.github/skills/simplify-work/SKILL.md). A [fresh reviewer](.github/agents/challenge-finding.agent.md) challenges consequential findings where supported. Without delegation, the agent labels self-review.
 
+## When would research help?
+
+Suppose two agents both pick up the same issue. Would assigning it to yourself prevent that? [Investigation #8](https://github.com/databiker/the-way-we-improve/issues/8) led us to check GitHub’s [assignment rules](https://docs.github.com/en/rest/issues/assignees#add-assignees-to-an-issue). GitHub allows multiple assignees. Without a single coordinator controlling starts or a verified exclusive claim, the agent should only preview the queue.
+
+Ask for [research](.github/skills/research-question/SKILL.md) directly or let the coordinator spot the need during an investigation. For example, “Investigate #8. Public research on the general platform question is allowed.” Without permission or a separate approved research channel, the agent uses local sources and tells you what remains open. The answer goes back to the same investigation.
+
 ## Leave the next worker a useful record
 
 An [investigation issue](.github/ISSUE_TEMPLATE/investigation.md) needs a target, question and note. Park observations as **Later**. Select **Ready** work only after checking the latest evidence. For example, [an earlier investigation](https://github.com/databiker/the-way-we-improve/issues/3) had an answer in a comment while its body still said Ready. That distinction changed how our queue preview works.

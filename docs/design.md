@@ -30,3 +30,13 @@ Inventory reads a local folder, including untracked files. Compare it with the p
 Queue preview takes a JSON array of issues from one repository with number, title, body, state, assignees and comments (an array of objects with body text or zero). Recheck candidates against live history before picking one up. Neither command runs the target or posts issues.
 
 The Northwind Harbor evaluation is a historical Fabric example. Keep it outside ordinary reviews.
+
+## What we borrowed for investigation #8
+
+We checked these sources on December 12, 2026. They answer different questions.
+
+- [GitHub’s assignee API](https://docs.github.com/en/rest/issues/assignees#add-assignees-to-an-issue) preserves previous assignees. This settles whether adding yourself excludes another worker. It cannot tell us whether duplicate work actually occurred.
+- [Symphony](https://github.com/openai/symphony/blob/main/SPEC.md#8-polling-scheduling-and-reconciliation) tracks claims and reconciles active work before scheduling. Keep the existing recheck before pickup. A local list cannot coordinate unrelated schedulers.
+- [GitHub’s maintainer guidance](https://github.com/github/gh-aw/blob/main/.github/aw/maintainer.md) and [Repo Assist](https://github.com/githubnext/agentics/blob/main/docs/repo-assist.md) start from repository conditions. Keep discovery and selection tied to real issues. A scheduled portfolio of tasks would add machinery without settling who can claim one issue.
+- [Anthropic’s research procedure](https://github.com/anthropics/claude-cookbooks/blob/main/patterns/agents/prompts/research_subagent.md) informs how we weigh sources and return unresolved disagreements. The investigator still decides whether the evidence applies locally.
+- [Blind comparison](https://github.com/anthropics/skills/blob/main/skills/skill-creator/agents/comparator.md) helps when choosing between two outputs. Here a reviewer could challenge a single factual claim against the documented behavior directly.
