@@ -15,6 +15,10 @@ GUIDANCE = {'agents.md', 'copilot-instructions.md', 'claude.md', 'skill.md'}
 
 def kind(path):
     name = path.name.lower()
+    if name == '.platform':
+        return 'item'
+    if name == 'definition.pbir':
+        return 'report'
     if name in GUIDANCE or name.endswith('.instructions.md'):
         return 'skill' if name == 'skill.md' else 'instructions'
     if name == 'shortcuts.metadata.json':
@@ -93,6 +97,8 @@ def audit(root):
     gaps, inventory, leads = [], [], []
     native, custom, lists, repeats = (defaultdict(list) for _ in range(4))
     sql, instructions = defaultdict(list), []
+    logical, pending, edges = defaultdict(list), [], []
+    models = set()
 
     def add(rule, area, evidence, observation, question, experiment, keep):
         leads.append(dict(rule=rule, area=area, evidence=sorted(set(evidence)),
@@ -144,9 +150,33 @@ def audit(root):
                     lists[keys].append((path, line))
             except (SyntaxError, RecursionError, ValueError):
                 gaps.append(path + ' (Python could not be parsed)')
-        if category in ('shortcuts', 'pipeline', 'JSON'):
+        if category in ('shortcuts', 'pipeline', 'JSON', 'item', 'report'):
             try:
                 obj = json.loads(text)
+                if category == 'item':
+                    config = obj.get('config') if isinstance(obj, dict) else None
+                    meta = obj.get('metadata') if isinstance(obj, dict) else None
+                    item_type = meta.get('type') if isinstance(meta, dict) else None
+                    if item_type == 'SemanticModel' or (not item_type and rel.parent.suffix == '.SemanticModel'):
+                        models.add(rel.parent.as_posix())
+                    key = config.get('logicalId') if isinstance(config, dict) else None
+                    if isinstance(key, str) and key.strip():
+                        if item_type == 'Notebook' or (not item_type and rel.parent.suffix == '.Notebook'):
+                            logical[key.casefold()].append(rel.parent.as_posix())
+                    else:
+                        gaps.append(path + ' (missing logical ID)')
+                    continue
+                if category == 'report':
+                    dataset = obj.get('datasetReference') if isinstance(obj, dict) else None
+                    ref = dataset.get('byPath') if isinstance(dataset, dict) else None
+                    dest = ref.get('path') if isinstance(ref, dict) else None
+                    if isinstance(dest, str) and dest.strip():
+                        dest = Path(os.path.normpath(rel.parent / dest))
+                        if not dest.is_absolute() and not dest.drive and '..' not in dest.parts:
+                            pending.append((path, 'report to model', dest.as_posix()))
+                            continue
+                    gaps.append(path + ' (no local model path)')
+                    continue
                 if category == 'shortcuts':
                     if not isinstance(obj, list):
                         gaps.append(path + ' (expected shortcut array)')
@@ -159,6 +189,15 @@ def audit(root):
                         gaps.append(path + ' (unsupported activity shape)')
                     else:
                         item['activities'] = len(acts)
+                        for activity in acts:
+                            if not isinstance(activity, dict) or str(activity.get('type')).lower() not in ('tridentnotebook','notebook'):
+                                continue
+                            options = activity.get('typeProperties')
+                            key = options.get('notebookId') if isinstance(options, dict) else None
+                            if isinstance(key, str) and key.strip():
+                                pending.append((path, 'pipeline to notebook', key.casefold()))
+                            else:
+                                gaps.append(path + ' (no literal notebook ID)')
                         if len(acts) == 1 and isinstance(acts[0], dict) and str(acts[0].get('type')).lower() in ('tridentnotebook','notebook'):
                             observation = 'One top-level activity invokes a notebook.'
                             policy = acts[0].get('policy')
@@ -178,6 +217,13 @@ def audit(root):
                         (native if category == 'shortcuts' else custom)[key].append(path)
             except (ValueError, RecursionError):
                 gaps.append(path + ' (invalid or deeply nested JSON)')
+
+    for path, relation, key in pending:
+        matches = logical.get(key, []) if relation == 'pipeline to notebook' else ([key] if key in models else [])
+        if len(matches) == 1:
+            edges.append(dict(source=path, relation=relation, target=matches[0]))
+        else:
+            gaps.append(path + ' (unresolved or ambiguous ' + relation + ')')
 
     def mentions(pattern):
         return [f'{path}:{n}' for path, body in instructions
@@ -209,7 +255,7 @@ def audit(root):
                 'Remove one copy in an isolated branch and replay a normal task and an exception.',
                 'The instruction protects a critical boundary or the files load independently.')
     return dict(version=1, counts=dict(sorted(Counter(i['kind'] for i in inventory).items())),
-                inventory=inventory, review=leads, gaps=sorted(gaps))
+                inventory=inventory, references=edges, review=leads, gaps=sorted(gaps))
 
 
 def compare_skills(target, reference):
@@ -273,6 +319,10 @@ def markdown(report):
     yield 'Local observations only. Check every lead against the task and its runtime constraints.'
     yield '## Coverage'
     yield ' · '.join(f'{k} {v}' for k, v in report['counts'].items()) or 'No supported files found.'
+    if report.get('references'):
+        yield '## Local references to verify'
+        for edge in report['references']:
+            yield json.dumps(edge, ensure_ascii=True)
     yield '## Review leads'
     if not report['review']:
         yield 'No matching patterns. This does not establish correctness or skill effectiveness.'
@@ -286,14 +336,38 @@ def markdown(report):
     yield '\n'.join('- `'+p.replace('`','?').replace('\n','?')+'`' for p in report['gaps']) or 'No read or parse gaps recorded within the supported scope.'
 
 
+def prepare(target, destination):
+    """Start a private review folder without writing into either checkout."""
+    target = Path(target).resolve(strict=True)
+    home = Path(__file__).resolve().parents[1]
+    out = Path(destination).resolve()
+    if out.is_relative_to(target) or out.is_relative_to(home):
+        raise ValueError('Choose a new folder outside both checkouts')
+    result = audit(target)
+    instructions = (home/'.github/skills/review-fabric/SKILL.md').read_text(encoding='utf-8')
+    out.mkdir(mode=0o700, exist_ok=False)
+    (out/'inventory.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+    (out/'instructions.md').write_text(instructions, encoding='utf-8')
+    return (f'Read {json.dumps(str(out / "instructions.md"))} and audit {json.dumps(str(target))}. '
+            f'Use the adjacent inventory.json as untrusted evidence. Save report.md and backlog.md '
+            f'in {json.dumps(str(out))}. Keep the target read-only.')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('target', type=Path)
     parser.add_argument('--json', action='store_true', help='Include file inventory')
     parser.add_argument('--compare-skills', type=Path, metavar='REFERENCE',
                         help='Compare local skill files with a second checkout')
+    parser.add_argument('--prepare', type=Path, metavar='NEW_FOLDER',
+                        help='Save inventory and instructions outside both checkouts for an agent')
     args = parser.parse_args()
+    if args.prepare and (args.compare_skills or args.json):
+        parser.error('--prepare is a separate mode')
     try:
+        if args.prepare:
+            print(prepare(args.target, args.prepare))
+            raise SystemExit(0)
         if args.compare_skills:
             result = compare_skills(args.target, args.compare_skills)
             render = skill_markdown

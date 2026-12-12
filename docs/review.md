@@ -2,7 +2,13 @@
 
 Keep Fabric Native alongside the target in an approved environment. You can start with a terminal and Python 3.10+. No installation in the target, network service, API key or Fabric connection is needed for the scan.
 
-## First 30 minutes
+## Full review from one path
+
+Use [the first review command](../README.md#run-your-first-review). The target stays read-only. The new folder must have an existing parent and must be outside both repositories. Inventory includes recognized files, unresolved references and review leads. A report includes recommendations and a dependency diagram. The backlog groups related findings and gives each item a testable outcome. An agent is needed to produce the last two files. If your agent cannot write files, ask for the same sections inline.
+
+Check that each material finding names the relevant path and line, that every proposed fix traces to a finding, and that dependencies can be completed in order. Validate identities, workspace bindings and runtime behavior separately. Treat unknowns as questions. If the agent has access only to the inventory, stop at triage. Source inspection is needed for a full assessment.
+
+## First 30 minutes for a narrower review
 
 Pick one recently completed change with a known outcome. Keep the outcome hidden until the agent has made its recommendation. Use the same task if you repeat the review.
 
@@ -64,6 +70,8 @@ For example, this project's [comparison harness](../experiments/003/replay.py) a
 
 A skill reference next to a finding is a clue. Read it before claiming a dependency. A scheduling configuration with no matching native record is deliberately left alone. Distinct schemas, generated code and indirect references can escape these checks.
 
+The scanner resolves two kinds of local references when available. It matches a top-level notebook activity ID to a unique item logical ID in a .platform file and a report byPath reference to a model folder containing .platform. These are static matches. Nested orchestration, cross-workspace bindings and dynamic paths need inspection. Markdown contracts and runbooks also need a manual read.
+
 The scanner recognizes standard shortcut and pipeline JSON filenames, Python sources, SQL filenames, common agent instruction files and skills. It inventories other notebook formats, TMDL and common CI filenames without evaluating their behavior. It does not resolve lineage, parse Spark SQL, validate permissions, inspect live runs or infer skill effectiveness. It skips links, files over 2 MiB, common build and dependency folders and saved example input snapshots. It scans working files, including untracked ones. Use a local, stable, trusted filesystem checkout. The scanner never calls a model or executes target code.
 
 ## Validation audit
@@ -120,3 +128,14 @@ python -I -B tools/audit.py "../target-repo" --compare-skills "../skills-for-fab
 4. Test consequential proposals on synthetic copies with approval. Include the [project-only baseline](#experiment-baseline). Give fresh producers the same task and vary one guidance set at a time. Shuffle anonymous diffs for independent reviewers. Record rankings before revealing the key. Verify outputs and negative cases independently. A tie on one task leaves other capabilities open.
 
 See the [Silver comparison](../experiments/002/README.md) for a worked audit.
+
+## Related projects
+
+Choose the evidence source that answers the question. These optional projects run separately. Neither the scanner nor the blind trial installs them.
+
+| Question | Starting point |
+| --- | --- |
+| What is deployed and how is it governed? | [Microsoft Fabric Architecture Review](https://github.com/microsoft/fabric-architecture-review) assesses an estate through architecture, governance, operations, reliability and security rules. It is an unsupported accelerator. Specify workspace scope and review permissions before use. |
+| Which lakehouse, semantic model or workspace optimizations deserve attention? | [Microsoft’s Fabric Optimization Review sample](https://github.com/microsoft/gh-copilot-fabric-agents/blob/main/.github/skills/fabric-optimization-review/SKILL.md) covers storage, modeling, workspace and optimization recommendations. |
+| How well does a general coding repo support agents? | [Harness Audit](https://github.com/wondelai/skills/tree/main/harness-audit) combines deterministic checks and qualitative review of instructions, tests and workflow. |
+| How did a particular engineering instruction contribute to the Fabric change? | Trace the local task, code, checks, release path and consumer here. If independently authorized runtime evidence exists, reconcile it with the checkout. Keep conflicting evidence visible. |

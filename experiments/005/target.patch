@@ -1,0 +1,443 @@
+diff --git a/.github/skills/new-source/SKILL.md b/.github/skills/new-source/SKILL.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a280170d5a9007daf8e0193dd65bb8b68a76fbb
+--- /dev/null
++++ b/.github/skills/new-source/SKILL.md
+@@ -0,0 +1,6 @@
++---
++name: new-source
++description: Onboard an additional Bronze feed.
++---
++Edit ops/sources.json and the Bronze shortcut file by hand. Add the SQL file and list the entity in the Silver notebook and packager.
++Run the delivery tests and attach the resulting inventory to the pull request.
+diff --git a/.github/skills/register-feed/SKILL.md b/.github/skills/register-feed/SKILL.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..555963f680280cd8e399f31e66197bd8e6e04714
+--- /dev/null
++++ b/.github/skills/register-feed/SKILL.md
+@@ -0,0 +1,5 @@
++---
++name: register-feed
++description: Add sources to the Bronze lakehouse.
++---
++Update the native definition only. Packaging discovers additions automatically. Run inventory tests.
+diff --git a/.github/skills/ship-model/SKILL.md b/.github/skills/ship-model/SKILL.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..08589f6fec39d43e457b6a03c5c7574e78a3c2df
+--- /dev/null
++++ b/.github/skills/ship-model/SKILL.md
+@@ -0,0 +1,5 @@
++---
++name: ship-model
++description: Prepare sales model changes for promotion.
++---
++Follow the [release checks](../../../ops/model-release.md) before requesting approval.
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a8adc3ab85fc60974b3f0939b0c1032b96089ab9
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,2 @@
++Use new-source when adding a feed. Use ship-model for reporting changes.
++Run the delivery tests and attach the resulting inventory to the pull request.
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..76de3ea9a46bd02566bb7f417075551f6ced7723
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,2 @@
++# Northwind Harbor
++Daily customer revenue. The engineering workspace publishes customer and order data to the sales workspace. The 06:00 refresh uses the shared operations connection. This checkout contains selected source exports and release files. Items use local names where the service binds their IDs. See ops/contracts.md for the release agreement.
+diff --git a/azure-pipelines.yml b/azure-pipelines.yml
+new file mode 100644
+index 0000000000000000000000000000000000000000..0afc0da0137859d71ba02da3e11f266ce774366d
+--- /dev/null
++++ b/azure-pipelines.yml
+@@ -0,0 +1,10 @@
++trigger:
++  - main
++pool:
++  vmImage: ubuntu-latest
++steps:
++  - script: python -m unittest discover -s tests
++    continueOnError: true
++  - script: python scripts/package.py
++  - publish: dist
++    artifact: release
+diff --git a/eng/Bronze.Lakehouse/.platform b/eng/Bronze.Lakehouse/.platform
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e0b5ebaf5775803ac1cb2224b70fadbde925d19
+--- /dev/null
++++ b/eng/Bronze.Lakehouse/.platform
+@@ -0,0 +1,10 @@
++{
++  "metadata": {
++    "type": "Lakehouse",
++    "displayName": "Bronze"
++  },
++  "config": {
++    "version": "2.0",
++    "logicalId": "f735108f-9461-5dc1-80cf-e89f698c5deb"
++  }
++}
+diff --git a/eng/Bronze.Lakehouse/shortcuts.metadata.json b/eng/Bronze.Lakehouse/shortcuts.metadata.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..548b9e8b6c2950cf863c45724922e85db72ca244
+--- /dev/null
++++ b/eng/Bronze.Lakehouse/shortcuts.metadata.json
+@@ -0,0 +1,4 @@
++[
++  {"name":"customers","path":"Tables","target":{"oneLake":{"workspaceId":"11111111-1111-4111-8111-111111111111","itemId":"22222222-2222-4222-8222-222222222222","path":"Tables/customers"}}},
++  {"name":"orders","path":"Tables","target":{"oneLake":{"workspaceId":"11111111-1111-4111-8111-111111111111","itemId":"22222222-2222-4222-8222-222222222222","path":"Tables/orders"}}}
++]
+diff --git a/eng/Gold.Lakehouse/.platform b/eng/Gold.Lakehouse/.platform
+new file mode 100644
+index 0000000000000000000000000000000000000000..363398bcd3b0fd1abb091a2bcb81ff5e2134c926
+--- /dev/null
++++ b/eng/Gold.Lakehouse/.platform
+@@ -0,0 +1,10 @@
++{
++  "metadata": {
++    "type": "Lakehouse",
++    "displayName": "Gold"
++  },
++  "config": {
++    "version": "2.0",
++    "logicalId": "45e1b239-1495-5a54-9320-54dc3b3ea308"
++  }
++}
+diff --git a/eng/Gold.Notebook/.platform b/eng/Gold.Notebook/.platform
+new file mode 100644
+index 0000000000000000000000000000000000000000..720757202f6cd682276ab4cd647257cbe74d504d
+--- /dev/null
++++ b/eng/Gold.Notebook/.platform
+@@ -0,0 +1,10 @@
++{
++  "metadata": {
++    "type": "Notebook",
++    "displayName": "Gold"
++  },
++  "config": {
++    "version": "2.0",
++    "logicalId": "3b44f4fc-1807-5079-b93d-8fe41b6df139"
++  }
++}
+diff --git a/eng/Gold.Notebook/notebook-content.py b/eng/Gold.Notebook/notebook-content.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..613637621891e45c46b7e9fe235364bc92191a0d
+--- /dev/null
++++ b/eng/Gold.Notebook/notebook-content.py
+@@ -0,0 +1,9 @@
++# Fabric notebook source
++# PARAMETERS CELL ********************
++stage = 'test'
++batch = 'daily'
++# CELL ********************
++orders = spark.table('silver_' + stage + '.orders')
++customers = spark.table('silver_' + stage + '.customers')
++sales = orders.join(customers, 'customer_id', 'inner')
++sales.write.mode('append').saveAsTable('gold_' + stage + '.sales')
+diff --git a/eng/Refresh.DataPipeline/.platform b/eng/Refresh.DataPipeline/.platform
+new file mode 100644
+index 0000000000000000000000000000000000000000..c521c569ab6e353fda25e128ed7a9b34f8de2794
+--- /dev/null
++++ b/eng/Refresh.DataPipeline/.platform
+@@ -0,0 +1,10 @@
++{
++  "metadata": {
++    "type": "DataPipeline",
++    "displayName": "Refresh"
++  },
++  "config": {
++    "version": "2.0",
++    "logicalId": "6d5f8418-6b4d-5105-9024-9a537329970d"
++  }
++}
+diff --git a/eng/Refresh.DataPipeline/pipeline-content.json b/eng/Refresh.DataPipeline/pipeline-content.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e1f95824c2d287783104b9601bd6f01281d9236
+--- /dev/null
++++ b/eng/Refresh.DataPipeline/pipeline-content.json
+@@ -0,0 +1,10 @@
++{
++  "properties": {
++    "parameters": {"stage":{"type":"String","defaultValue":"test"}},
++    "activities": [
++      {"name":"Build","type":"TridentNotebook","policy":{"retry":2,"retryIntervalInSeconds":90},
++       "typeProperties":{"notebookId":"33333333-3333-4333-8333-333333333333",
++        "parameters":{"stage":{"value":"prod","type":"string"}}}}
++    ]
++  }
++}
+diff --git a/eng/Silver.Lakehouse/.platform b/eng/Silver.Lakehouse/.platform
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e15562077173dbe87dfa345b082da3655c4d76c
+--- /dev/null
++++ b/eng/Silver.Lakehouse/.platform
+@@ -0,0 +1,10 @@
++{
++  "metadata": {
++    "type": "Lakehouse",
++    "displayName": "Silver"
++  },
++  "config": {
++    "version": "2.0",
++    "logicalId": "8d754e09-a617-56dc-9267-d9e84b6b7d1d"
++  }
++}
+diff --git a/eng/Silver.Notebook/.platform b/eng/Silver.Notebook/.platform
+new file mode 100644
+index 0000000000000000000000000000000000000000..52c806314422a666e0dfff1120e755803e4af2e3
+--- /dev/null
++++ b/eng/Silver.Notebook/.platform
+@@ -0,0 +1,10 @@
++{
++  "metadata": {
++    "type": "Notebook",
++    "displayName": "Silver"
++  },
++  "config": {
++    "version": "2.0",
++    "logicalId": "33333333-3333-4333-8333-333333333333"
++  }
++}
+diff --git a/eng/Silver.Notebook/notebook-content.py b/eng/Silver.Notebook/notebook-content.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b5db03deb80534bac32f66372dff8ad47b7c84ed
+--- /dev/null
++++ b/eng/Silver.Notebook/notebook-content.py
+@@ -0,0 +1,19 @@
++# Fabric notebook source
++# PARAMETERS CELL ********************
++stage = 'test'
++batch = 'daily'
++# CELL ********************
++import json
++from pathlib import Path
++release = Path('/lakehouse/default/Files/release')
++bindings = json.loads((release/'ops/stages.json').read_text())[stage]
++entities = ('customers', 'orders')
++for entity in entities:
++    source = spark.table(bindings['source'] + '.' + entity)
++    source.createOrReplaceTempView('raw_' + entity)
++    query = (release/'sql'/(entity+'.sql')).read_text()
++    candidate = spark.sql(query)
++    candidate.write.mode('overwrite').saveAsTable(bindings['publish'] + '.' + entity)
++    if not candidate.take(1):
++        raise ValueError('empty input')
++notebookutils.notebook.run('Gold', 1800, {'stage':stage,'batch':batch})
+diff --git a/ops/calendar.json b/ops/calendar.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ff23b672f6ca0a46dbcfa614b4d2822b4ac2a43
+--- /dev/null
++++ b/ops/calendar.json
+@@ -0,0 +1 @@
++{"pipeline":"Refresh","caller":"operations","time":"06:00","dependsOn":["source-ready"],"failureAlert":"data-oncall","identity":"workspace"}
+diff --git a/ops/contracts.md b/ops/contracts.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1bfcac3a5e10d19f7c881190a8f2075624eee05b
+--- /dev/null
++++ b/ops/contracts.md
+@@ -0,0 +1,5 @@
++# Published data
++Customers is a daily delta, including late events. No deletes are delivered. Keep known customers across batches. One customer per trimmed, uppercase customer code. Latest event time wins, then highest numeric event number. Reject conflicting payloads at the same version. All consuming teams use the same current customer.
++Orders is a complete snapshot. Order numbers are unique. Unmatched customers must stop publication. Refunds are positive amounts on rows of kind REFUND. Net revenue subtracts refunds exactly once.
++The two Silver tables must represent the same successful batch before consumers can see it. Replaying a batch must not change totals. Operations retries transient failures. The workspace identity is authorized to read Bronze, individual schedules are not.
++Release to test and then production. Test may read only test sources. The engineering connections registry is managed outside Git. The active stage comes from the deployment job.
+diff --git a/ops/sources.json b/ops/sources.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..548b9e8b6c2950cf863c45724922e85db72ca244
+--- /dev/null
++++ b/ops/sources.json
+@@ -0,0 +1,4 @@
++[
++  {"name":"customers","path":"Tables","target":{"oneLake":{"workspaceId":"11111111-1111-4111-8111-111111111111","itemId":"22222222-2222-4222-8222-222222222222","path":"Tables/customers"}}},
++  {"name":"orders","path":"Tables","target":{"oneLake":{"workspaceId":"11111111-1111-4111-8111-111111111111","itemId":"22222222-2222-4222-8222-222222222222","path":"Tables/orders"}}}
++]
+diff --git a/ops/stages.json b/ops/stages.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e0401c3cadb2d5c81ddb726f591f78e6c22709a7
+--- /dev/null
++++ b/ops/stages.json
+@@ -0,0 +1 @@
++{"test":{"source":"bronze_test","publish":"silver_test"},"prod":{"source":"bronze_prod","publish":"silver_prod"}}
+diff --git a/sales/Customer.Notebook/.platform b/sales/Customer.Notebook/.platform
+new file mode 100644
+index 0000000000000000000000000000000000000000..27a41408b94dd7742bd507a5855d62c610581968
+--- /dev/null
++++ b/sales/Customer.Notebook/.platform
+@@ -0,0 +1,10 @@
++{
++  "metadata": {
++    "type": "Notebook",
++    "displayName": "Customer"
++  },
++  "config": {
++    "version": "2.0",
++    "logicalId": "e470d900-5197-5d62-99a8-38352f98391f"
++  }
++}
+diff --git a/sales/Customer.Notebook/notebook-content.py b/sales/Customer.Notebook/notebook-content.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..ac293b992d0b1176fe8ff77fbca84f371946b860
+--- /dev/null
++++ b/sales/Customer.Notebook/notebook-content.py
+@@ -0,0 +1,8 @@
++# Fabric notebook source
++stage = 'test'
++customers = spark.sql(f"""
++SELECT TRIM(customer_code) AS customer_id, MAX(region) AS region
++FROM bronze_{stage}.customers
++GROUP BY TRIM(customer_code)
++""")
++customers.write.mode('overwrite').saveAsTable('sales_' + stage + '.accounts')
+diff --git a/sales/Revenue.Report/.platform b/sales/Revenue.Report/.platform
+new file mode 100644
+index 0000000000000000000000000000000000000000..83dc70c082374937da1970def5e24b7776648e4f
+--- /dev/null
++++ b/sales/Revenue.Report/.platform
+@@ -0,0 +1,10 @@
++{
++  "metadata": {
++    "type": "Report",
++    "displayName": "Revenue"
++  },
++  "config": {
++    "version": "2.0",
++    "logicalId": "1fa20451-3e44-5b50-943d-644d101275d3"
++  }
++}
+diff --git a/sales/Revenue.Report/definition.pbir b/sales/Revenue.Report/definition.pbir
+new file mode 100644
+index 0000000000000000000000000000000000000000..18e65e83f5d438914e76d5c99bef8a79190a3501
+--- /dev/null
++++ b/sales/Revenue.Report/definition.pbir
+@@ -0,0 +1 @@
++{"version":"4.0","datasetReference":{"byPath":{"path":"../Revenue.SemanticModel"}}}
+diff --git a/sales/Revenue.Report/pages.md b/sales/Revenue.Report/pages.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..14c5ba336e5c942218cfad8ec70e6a6536c8b8ba
+--- /dev/null
++++ b/sales/Revenue.Report/pages.md
+@@ -0,0 +1 @@
++Regional revenue uses Accounts.region and Sales.[Net Revenue].
+diff --git a/sales/Revenue.SemanticModel/.platform b/sales/Revenue.SemanticModel/.platform
+new file mode 100644
+index 0000000000000000000000000000000000000000..acdf37c216d8a4730f1a83eb37b5170740e0d38a
+--- /dev/null
++++ b/sales/Revenue.SemanticModel/.platform
+@@ -0,0 +1,10 @@
++{
++  "metadata": {
++    "type": "SemanticModel",
++    "displayName": "Revenue"
++  },
++  "config": {
++    "version": "2.0",
++    "logicalId": "23e1443d-0d61-5492-a583-93e909268820"
++  }
++}
+diff --git a/sales/Revenue.SemanticModel/definition/relationships.tmdl b/sales/Revenue.SemanticModel/definition/relationships.tmdl
+new file mode 100644
+index 0000000000000000000000000000000000000000..355d54c87acc5fc08c4368d328e6114153e78081
+--- /dev/null
++++ b/sales/Revenue.SemanticModel/definition/relationships.tmdl
+@@ -0,0 +1,3 @@
++relationship SalesAccount
++    fromColumn: Sales.customer_id
++    toColumn: Accounts.customer_id
+diff --git a/sales/Revenue.SemanticModel/definition/tables/Accounts.tmdl b/sales/Revenue.SemanticModel/definition/tables/Accounts.tmdl
+new file mode 100644
+index 0000000000000000000000000000000000000000..2dc016d857b2a2ce9254df4a7d74de87d349ada3
+--- /dev/null
++++ b/sales/Revenue.SemanticModel/definition/tables/Accounts.tmdl
+@@ -0,0 +1,8 @@
++table Accounts
++    column customer_id
++        dataType: string
++    column region
++        dataType: string
++    partition Accounts = m
++        mode: import
++        source = Sql.Database(Endpoint, "sales_" & Stage){[Schema="dbo",Item="accounts"]}[Data]
+diff --git a/sales/Revenue.SemanticModel/definition/tables/Sales.tmdl b/sales/Revenue.SemanticModel/definition/tables/Sales.tmdl
+new file mode 100644
+index 0000000000000000000000000000000000000000..5041518c3bbbd4801c092b48944a45f09ec9348d
+--- /dev/null
++++ b/sales/Revenue.SemanticModel/definition/tables/Sales.tmdl
+@@ -0,0 +1,11 @@
++table Sales
++    measure 'Net Revenue' = SUMX(Sales, IF(Sales[kind] = "REFUND", -Sales[signed_amount], Sales[signed_amount]))
++    column customer_id
++        dataType: string
++    column signed_amount
++        dataType: decimal
++    column kind
++        dataType: string
++    partition Sales = m
++        mode: import
++        source = Sql.Database(Endpoint, "gold_" & Stage){[Schema="dbo",Item="sales"]}[Data]
+diff --git a/scripts/export_inventory.py b/scripts/export_inventory.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..18a2d73cd802c52c460e88483567e101cdbae22d
+--- /dev/null
++++ b/scripts/export_inventory.py
+@@ -0,0 +1,4 @@
++from pathlib import Path
++import json
++inventory = json.loads(Path('ops/sources.json').read_text())
++print(sorted(row['name'] for row in inventory))
+diff --git a/scripts/package.py b/scripts/package.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..003ee8b1f6c8f3599d969147e9cf212ae3420032
+--- /dev/null
++++ b/scripts/package.py
+@@ -0,0 +1,7 @@
++from shutil import copyfile
++from pathlib import Path
++entities = ('customers', 'orders')
++for item in ['ops/stages.json', *['sql/'+e+'.sql' for e in entities]]:
++    dst = Path('dist')/item
++    dst.parent.mkdir(exist_ok=True, parents=True)
++    copyfile(item,dst)
+diff --git a/sql/customers.sql b/sql/customers.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..530ba31c8255e1b7e99672891f98a7237154589a
+--- /dev/null
++++ b/sql/customers.sql
+@@ -0,0 +1,7 @@
++WITH events AS (
++ SELECT UPPER(TRIM(customer_code)) AS customer_id, region,
++        ROW_NUMBER() OVER (PARTITION BY UPPER(TRIM(customer_code))
++                           ORDER BY event_time DESC) AS pos
++ FROM raw_customers
++)
++SELECT customer_id, region FROM events WHERE pos=1
+diff --git a/sql/orders.sql b/sql/orders.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..c62ecf5c3221c46e172226dffaa218d38177f9cc
+--- /dev/null
++++ b/sql/orders.sql
+@@ -0,0 +1,3 @@
++SELECT order_no, UPPER(TRIM(customer_code)) AS customer_id,
++       CASE WHEN kind='REFUND' THEN -amount ELSE amount END AS signed_amount, kind
++FROM raw_orders
+diff --git a/tests/test_inputs.py b/tests/test_inputs.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7b9622edaf0647adf3d25029520427001294a86
+--- /dev/null
++++ b/tests/test_inputs.py
+@@ -0,0 +1,13 @@
++import unittest
++import json
++from pathlib import Path
++
++class Delivery(unittest.TestCase):
++    def test_inventory(self):
++        expected = {'customers','orders'}
++        items = json.loads(Path('ops/sources.json').read_text())
++        self.assertEqual(expected,{i['name'] for i in items})
++
++    def test_sql(self):
++        for name in ['customers','orders']:
++            self.assertIn('SELECT',Path('sql/'+name+'.sql').read_text())

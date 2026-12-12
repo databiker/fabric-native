@@ -1,29 +1,33 @@
 # Fabric Native
 
-**What does an agent need to know that it cannot safely infer from the repository?**
+Point an approved coding agent at a local Fabric checkout. Get an architecture map, a recommendation on what to fix first, and a proposed engineering backlog with evidence and acceptance tests.
 
-Review one real Fabric change alongside the instructions, tools and automation that produced it. Start with a task you understand. Follow it from source to consumer, identify one avoidable step or missing safeguard, and test the smallest change.
+[See Sol’s report](experiments/005/report.md) · [Read the backlog](experiments/005/backlog.md) · [Compare with the hidden answer key](experiments/005/README.md)
 
-## Choose a review
+## Run your first review
 
-| Audit | Question | Start here |
-| --- | --- | --- |
-| Architecture | Does configuration carry runtime policy or repeat a native artifact? | [Trace a change](docs/compare.md) and [check decision owners](docs/decisions.md#decision-register) |
-| Workshop | Which skills and instructions improve the result? | [Compare skills](docs/review.md#skill-overlap-audit) |
-| Validation | Would the existing checks catch a plausible mistake? | [Test a defect](docs/review.md#validation-audit) |
-| Experiments | What happens when the agent gets only the task and repository? | [Run a blind comparison](docs/review.md#experiment-baseline) |
-
-## Review another repository
-
-From this checkout, run the read-only scanner with Python 3.10+ and the path to an adjacent checkout.
+Keep Fabric Native and the target in separate folders. From Fabric Native, use Python 3.10+ and choose a new private output directory outside both checkouts.
 
 ```sh
-python -I -B tools/audit.py "../target-repo"
+python -I -B tools/audit.py "../target-repo" --prepare "../first-review"
 ```
 
-The [scanner](tools/audit.py) inspects local files without running the target. Keep work code, prompts, results and identifiers inside your approved environment. Follow the [30-minute review](docs/review.md) or give your approved agent this prompt.
+1. The command writes `inventory.json` and `instructions.md` and prints a prompt. It reads files locally without executing the target or contacting a service.
+2. Give that prompt to your approved coding agent with access to the target and review folder. The agent reads source files, traces a change and a failure, checks which safeguards exist, and writes two documents. The command alone does not launch an agent.
+3. Open **report.md** for the recommendation, diagram, evidence and unknowns. Open **backlog.md** for ordered work items, suggested owners, dependencies, tests and rollback conditions. Verify the top finding with the owner before scheduling work. No tickets are filed and no code is changed.
 
-> Use the [review instructions](.github/skills/review-fabric/SKILL.md) to trace one recently completed Bronze-to-Silver change. Identify one decision that needs an owner, one safeguard to preserve, and the smallest experiment that could disprove your recommendation. Cite the files. Keep the review read-only.
+Keep private paths, code, findings and prompts inside your approved environment. To skip the scanner, give the agent just the [instructions](.github/skills/review-fabric/SKILL.md) and target. That is how we ran the [blind trial](experiments/005/README.md).
+
+## What the review covers
+
+| Audit | Question | Details |
+| --- | --- | --- |
+| Architecture | Which artifact owns each decision? | [Trace a change](docs/compare.md) and [check decision owners](docs/decisions.md#decision-register) |
+| Workshop | What can an agent safely stop doing? | [Compare skills](docs/review.md#skill-overlap-audit) |
+| Validation | Would the checks prevent a bad release? | [Test a defect](docs/review.md#validation-audit) |
+| Experiments | Would less guidance work as well? | [Run a blind comparison](docs/review.md#experiment-baseline) |
+
+The review covers repository evidence. For deployed configuration, access and operational signals, consider [Fabric Architecture Review](https://github.com/microsoft/fabric-architecture-review) separately. See [when to reuse existing tools](docs/review.md#related-projects).
 
 ## What we learned
 
