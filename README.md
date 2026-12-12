@@ -45,14 +45,8 @@ python -I -B tools/inventory.py ../target-repo --links --offset 0
 
 Use the returned `next` value for the next offset. Links cover top-level pipeline notebook activities by logical ID and report models by relative path within scope. A null match needs investigation. Inspect source for dynamic dependencies. Paging limits tool output. For long reviews, carry forward a short summary of findings and remaining paths at the same commit.
 
-## Test it
+## Check a review
 
-Run `python -m unittest discover -s tests -v` for local checks. To try the synthetic Northwind Harbor audit with Git installed, run
-
-```sh
-python evaluations/northwind-harbor/replay.py ../harbor-trial
-```
-
-Follow the printed instructions in a fresh session. Score the output afterward using the [answer key](evaluations/northwind-harbor/key.md). If you requested work orders, check that both backlogs match and that an agent given only the JSON can choose a first task, explain what must wait and describe how to prove success.
+Pick a recent change and follow the documents that governed it. Did the reviewer identify the decision each document affected, cite the relevant passage and notice any conflicting guidance? Check that every workshop document has a judgment or a stated gap before treating the review as complete.
 
 [Earlier experiments, Silver example and retired tools](https://github.com/databiker/fabric-native/tree/archive/before-portable-review) · [Original Harbor review](https://github.com/databiker/fabric-native/tree/2f2dcd62ef595398e673c43f23d96b74a7a5810f/experiments/005)
