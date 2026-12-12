@@ -1,56 +1,44 @@
-# Fabric Native
+# The Way We Improve
 
-Fabric Native helps teams improve how reliably agents deliver trusted Microsoft Fabric data products. It reviews both the product and the workshop that produces it — the instructions, tools, tests and release checks agents rely on.
+Point an agent at a repository and ask what would help it deliver a better result for the people who depend on it.
 
-**What gets in the way of reliable delivery, and how would we know a change helped?**
+[The Way We Build](https://github.com/databiker/the-way-we-build) explains how to build an agent factory. **The Way We Improve** helps an engineer operate and improve one, even when most of the work is still manual.
 
-For example, if a late update can overwrite a newer Silver customer record, trace how the notebook chooses a winner and why the release checks let it through. Propose the smallest fix and an independent test that fails before the fix and passes afterward. Keep the safeguards that already work.
+## Start with one request
 
-## Start a review
+Open this repository in your approved coding environment. Give the agent read-only access to the target repository, its branch metadata and any issue history you want it to consider. In GitHub Copilot, keep the skills, reviewer and issue template together under `.github`.
 
-Make the [review-fabric folder](.github/skills/review-fabric) available as a skill in your approved work environment. Include its five references. Give your agent read access to the requested branch through a local checkout or an approved repository integration. The skill works on its own.
+> Use review-factory to evaluate ../target-repo on branch develop.
 
-> Use review-fabric to review ../target-repo on branch develop.
+The [coordinator](.github/skills/review-factory/SKILL.md) verifies the commit and follows a real assignment. If you know what matters to the customer, add it. If the evidence is thin, the agent should tell you what it cannot establish.
 
-The agent verifies the branch and commit, traces a business outcome through the product and workshop, and decides which improvements can start. If it cannot verify the revision it stops. The review runs without scripts, ticketing access or changes to the target.
+> Readers need to decide whether to automate a task. Where does our guide production process lose sight of that decision?
 
-## What you get
+## What counts as an improvement?
 
-- **report.md** gives a recommendation, the first task an agent can take, evidence and gaps in coverage.
-- **backlog.md** groups findings into Azure Boards work items. A single Task can stand alone. Add a User Story, Feature or Epic only when grouping helps coordinate delivery.
-- **backlog.json** carries the same [work orders](.github/skills/review-fabric/references/ado-work-orders.md) for another agent. Local IDs connect evidence, parents and dependencies. Map these proposals to your project's process before import.
+A reader wants to make a decision. An illustrated guide is the **product**. Making a sound decision is the **outcome**. Researching and explaining the idea is the **work**. The illustration, editorial process and review technique are choices about **method**.
 
-A **Ready** Task gives an agent a bounded outcome, constraints and an independent check. **Investigate** identifies missing evidence an agent can gather. **Blocked** names the prerequisite or decision that must come first. **Summary** groups work. The reviewer leaves implementation choices open and never creates tickets or executes fixes.
+The engineer is the **operator** who sets the goal and boundaries. The agent is the **worker**. Its instructions, tools and references form the **workshop**. The **factory** connects requests, workers, checks and feedback over time.
 
-Results appear inline by default. To save files, add “Write the three deliverables to ../private-review” and provide an empty private folder outside both checkouts. Keep work data in the approved environment. Repository evidence alone cannot establish live workspace behavior.
+Publishing twice as many guides tells us about throughput. To learn whether readers can make better decisions, give a fresh reader a real choice and ask them to explain it. If a shorter explanation works just as well, the best improvement may be to do less.
 
-For a focused answer without the full backlog, add a question such as “Can a late update overwrite a newer Silver customer record, and would our checks catch it?”
+Use [these distinctions](.github/skills/review-factory/references/relationships.md) to follow a problem wherever it leads. The repository may produce software, research, analytics, publications or something else.
 
-## Optional inventory for large repositories
+## Run one phase or continue over time
 
-The reviewer uses targeted searches by default. If you have approved the separate Python 3.10+ inventory tool, you can prepare a local summary yourself from Fabric Native. Use a clean checkout of the desired branch and a new output directory.
+| Request | What you get |
+| --- | --- |
+| [Discover](.github/skills/discover-repo/SKILL.md) | A map of the product, people, work, tools and prior decisions. Unverified connections stay visible. |
+| [Plan investigations](.github/skills/plan-investigations/SKILL.md) | Questions worth answering. Search prior issues before extending, linking or drafting one. |
+| [Run the next investigation](.github/skills/run-investigations/SKILL.md) | Evidence for and against an explanation, what the operator can decide, and what would prove the result improved. |
+| Revisit a finding after a change | Compare the same customer outcome and safeguards before and after. Record a gain, a regression or what is still unknown. |
 
-```sh
-python -I -B tools/inventory.py ../target-repo --prepare ../private-review
-```
+The agent can [trace a worker's steps](.github/skills/trace-agent-work/SKILL.md), [read the workshop document by document](.github/skills/inspect-workshop/SKILL.md), [question the product and method](.github/skills/investigate-product/SKILL.md) or [look for simpler work](.github/skills/simplify-work/SKILL.md). A [fresh reviewer](.github/agents/challenge-finding.agent.md) challenges consequential findings where supported. Without delegation, the agent labels self-review.
 
-Use the printed prompt for the current branch. Start with counts and the eight largest folders. Narrow the scope, then request paths or static references in pages of 20 (maximum 50).
+## Leave the next worker a useful record
 
-```sh
-python -I -B tools/inventory.py ../target-repo --scope engineering --list --kind notebook
-python -I -B tools/inventory.py ../target-repo --links --offset 0
-```
+An [investigation issue](.github/ISSUE_TEMPLATE/investigation.md) needs a target, question and note. Park observations as **Later**. Select **Ready** work only after checking the latest evidence. For example, [an earlier investigation](https://github.com/databiker/the-way-we-improve/issues/3) had an answer in a comment while its body still said Ready. That distinction changed how our queue preview works.
 
-Use the returned `next` value for the next offset. Links cover top-level pipeline notebook activities by logical ID and report models by relative path within scope. A null match needs investigation. Inspect source for dynamic dependencies. Paging limits tool output. For long reviews, carry forward a short summary of findings and remaining paths at the same commit.
+Reviews return inline by default. To resume across sessions, request [private checkpoints](.github/skills/review-factory/references/state.md) in a folder outside both checkouts. Posting requires an [authorized tracker](.github/skills/review-factory/references/tracker.md). A later request can turn accepted findings into [Azure Boards proposals](.github/skills/review-factory/references/ado-work-orders.md). No background worker, deployments or automatic fixes are enabled.
 
-## Test it
-
-Run `python -m unittest discover -s tests -v` for local checks. To try the synthetic Northwind Harbor audit with Git installed, run
-
-```sh
-python evaluations/northwind-harbor/replay.py ../harbor-trial
-```
-
-Follow the printed instructions in a fresh session. Score the output afterward using the [answer key](evaluations/northwind-harbor/key.md). Check that both backlogs match and that an agent given only the JSON can choose a first task, explain what must wait and describe how to prove success.
-
-[Earlier experiments, Silver example and retired tools](https://github.com/databiker/fabric-native/tree/archive/before-portable-review) · [Original Harbor review](https://github.com/databiker/fabric-native/tree/2f2dcd62ef595398e673c43f23d96b74a7a5810f/experiments/005)
+[Design and optional tools](docs/design.md) · Existing users should replace the old `review-fabric` entry point with `review-factory` and refresh the full package.

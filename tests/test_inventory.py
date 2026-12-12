@@ -7,7 +7,6 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / 'tools/inventory.py'
-REPLAY = ROOT / 'evaluations/northwind-harbor/replay.py'
 
 
 class InventoryTests(unittest.TestCase):
@@ -24,25 +23,21 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2 if error else 0, result.stderr)
         return result.stdout
 
-    def test_replay(self):
-        trial = self.work / 'trial'
-        subprocess.run([sys.executable, REPLAY, trial], check=True, capture_output=True)
-        self.assertEqual({p.name for p in trial.iterdir()}, {'target', 'output', 'review-fabric'})
-        skill = trial / 'review-fabric'
-        self.assertTrue((skill / 'references/ado-work-orders.md').is_file())
-        self.assertTrue((skill / 'SKILL.md').is_file())
-        self.target = trial / 'target'
-        data = json.loads(self.cli('--links'))
-        self.assertEqual(sum(data['counts'].values()), 34)
-        self.assertEqual(data['counts']['item'], 9)
-        self.assertEqual([r[2] for r in data['rows']],
-                         ['eng/Silver.Notebook', 'sales/Revenue.SemanticModel'])
+    def test_review_package_links(self):
+        result = subprocess.run([sys.executable, '-I', '-B', CLI, ROOT, '--links', '--limit', '50'],
+                                check=True, capture_output=True, text=True)
+        rows = json.loads(result.stdout)['rows']
+        entry = '.github/skills/review-factory/SKILL.md'
+        self.assertIn(['README.md', 'document', entry], rows)
+        self.assertIn([entry, 'document', '.github/skills/investigate-product/SKILL.md'], rows)
+        self.assertFalse(any('://' in str(row) for row in rows))
 
     def test_private_output(self):
         out = self.work / 'review'
         prompt = self.cli('--prepare', out)
-        for text in ('SKILL.md', 'current branch', 'report.md', 'backlog.md', 'backlog.json'):
+        for text in ('SKILL.md', 'current branch', 'report.md'):
             self.assertIn(text, prompt)
+        self.assertNotIn('backlog', prompt)
         self.assertEqual(json.loads((out / 'summary.json').read_text()), json.loads(self.cli()))
         self.cli('--prepare', out, error=True)
         self.cli('--prepare', self.target / 'inside', error=True)

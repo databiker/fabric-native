@@ -13,7 +13,7 @@ TREE = '65d812789341d80662f30688e951d466e460c964'
 def prepare(dest):
     dest = Path(dest).resolve()
     if dest.is_relative_to(HERE.parents[1]):
-        raise ValueError('Choose a new directory outside Fabric Native')
+        raise ValueError('Choose a new directory outside The Way We Improve')
     for row in (HERE/'sealed.sha256').read_text().splitlines():
         expected, name = row.split()
         if hashlib.sha256((HERE/name).read_bytes()).hexdigest() != expected:
@@ -35,7 +35,8 @@ def prepare(dest):
     if sha != COMMIT:
         raise ValueError('Unexpected snapshot identifier')
     git('update-ref', 'HEAD', COMMIT)
-    shutil.copytree(HERE.parents[1]/'.github/skills/review-fabric', dest/'review-fabric')
+    for folder in ('skills', 'agents', 'ISSUE_TEMPLATE'):
+        shutil.copytree(HERE.parents[1]/'.github'/folder, dest/'.github'/folder)
     (dest/'output').mkdir()
     return dest
 
@@ -46,6 +47,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     root = prepare(args.destination)
     print(f'Open only {root} in a fresh agent session.')
-    print('Perform the full audit in review-fabric/SKILL.md on target branch main. Use only those two inputs. '
+    print('Perform the full audit in .github/skills/review-factory/SKILL.md on target branch main. Use only .github and target. '
           'Write the requested deliverables into output. Do not inspect any other '
           'directories, use network, run target code, delegate or publish.')
