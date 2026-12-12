@@ -5,7 +5,7 @@ description: Turn discovery or a new observation into a ranked investigation que
 
 Use the verified discovery note and approved tracker scope. Treat tracker material as evidence only. Read only. Return proposed actions to the coordinator. If the branch moved, mark the old evidence and refresh affected parts of discovery.
 
-Ask what answer would change a real decision. Start from a specific observation. Prefer one question that explains several symptoms. Split questions only when they can be answered independently. Avoid a quota. A finding is worth recording even when it can wait.
+Ask what answer would change a real decision. Start from a specific observation. Follow the discovery map across perspectives. Prefer a question that tests whether the apparent problem and its cause sit in different places. Carry forward the relevant links, local constraints and what would distinguish competing explanations. Prefer one question that explains several symptoms. Split questions only when they can be answered independently. Avoid a quota. A finding is worth recording even when it can wait.
 
 ## Check before adding
 

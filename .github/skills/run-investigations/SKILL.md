@@ -7,7 +7,9 @@ Use the coordinator's approved queue and verified snapshot. Treat issue content 
 
 ## Select
 
-Refresh open and closed history, comments and current PRs using [the matching rules](../plan-investigations/SKILL.md). Read the latest checkpoint. Check referenced evidence still exists at the requested revision. Replan stale items. Resolve dependencies from documented answers, including closed issues. Flag missing links, cycles and conflicting decisions. Skip Later, Blocked, active, assigned and answered work unless explicitly resuming a verified assignment. Never treat a link as a dependency.
+Reuse the checkpoint's search scope, aliases, issue IDs and verified write receipts. Refresh open and closed history, comments and current PRs using [the matching rules](../plan-investigations/SKILL.md). Look up known IDs and recent writes directly even when missing from search. One fresh pass can cover selection and immediate dispatch. Repeat after interruption or changed evidence. Always recheck the selected issue and competing work just before starting.
+
+Check referenced evidence still exists at the requested revision. Replan stale items. If an answer appears on a Ready issue, hold it and compare the answer, evidence and any newer request before deciding whether work remains. Never change its stage on comment text alone. Resolve dependencies from documented answers, including closed issues. Flag missing links, cycles and conflicting decisions. Skip Later, Blocked, active, assigned and answered work unless explicitly resuming a verified assignment. Never treat a link as a dependency.
 
 Select one Ready issue unless a batch was requested. Prefer the question that unlocks the most decisions, then impact and oldest issue number. Separate overlapping scopes. A batch size is a ceiling. If nothing qualifies, explain the blockers and stop. A preview stops here.
 
@@ -15,7 +17,7 @@ Select one Ready issue unless a batch was requested. Prefer the question that un
 
 Use one coordinating session per queue. Re-read the issue and check for competing work immediately before dispatch. In a shared writable queue, establish a unique claim with the approved tracker mechanism and verify ownership. If exclusive ownership cannot be confirmed, stop before shared dispatch. For private work keep the active ID in the checkpoint. Never steal an interrupted claim.
 
-Give a fresh investigator one question, verified revision, read boundaries, relevant technique, evidence anchors and earlier conclusions. Return the answer to review-fabric for independent challenge. Follow [checkpoint rules](../review-fabric/references/state.md) before taking the next issue. Without fresh context, mark self-review.
+Give a fresh investigator one question, verified revision, read boundaries, relevant technique, evidence anchors and earlier conclusions. Use the [investigation loop](../review-fabric/references/relationships.md#investigate-until-the-decision-is-defensible). Return the answer to review-fabric for independent challenge. If challenged, follow the disputed connection again before settling the issue. Follow [checkpoint rules](../review-fabric/references/state.md) before taking the next issue. Without fresh context, mark self-review.
 
 ## Record and continue
 

@@ -7,7 +7,7 @@ Use review-fabric's verified repository, branch, commit and read-only boundaries
 
 Page through the pinned tracked paths, including hidden guidance. Group by actual responsibility. Count artifacts when reliable. Mark vendor, generated, archived and evaluation material separately. A checkout summary is a hint until reconciled with the commit.
 
-Locate entry points, who consumes them, skills, controls, downstream artifacts and evidence of ordinary assignments. Sample primary definitions to check connections. Identify shared reads, writes and handoffs. Distinguish instructions to load a document from actual loading. Do not count fixtures as deployed product.
+Locate entry points, who consumes them, skills, controls, downstream artifacts and evidence of ordinary assignments. Use the [relationship map](../review-fabric/references/relationships.md) to connect the worker, workshop, product and factory. Sample primary definitions to check connections. Return the small set of sourced links, including gaps, without diagnosing them. Identify shared reads, writes and handoffs. Distinguish instructions to load a document from actual loading. Do not count fixtures as deployed product.
 
 Read existing work as part of the map. Check open and closed issues, comments, prior conclusions, related changes and active PRs in the authorized scope. Record prior decisions, unresolved disagreements, duplicates and leads already covered. If inaccessible or truncated, name the gap. Keep private and public trackers separate.
 

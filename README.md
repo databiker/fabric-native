@@ -14,6 +14,27 @@ That's enough for a general review. For a specific decision, add a question.
 
 The reviewer needs a verified commit. A branch name in a URL or an unverified folder is insufficient. Use your organization's approved permissions and sandbox. Written instructions alone cannot enforce isolation. No target scripts, live Fabric access, ADO credentials or installations are required for the review.
 
+## One assignment, four perspectives
+
+Use the framework from [The Way We Build](https://github.com/databiker/the-way-we-build) to follow one decision. For a shortcut change, ask what the **Worker** can see, which **Workshop** instructions it follows, how the **Work** itself is designed and how the **Factory** checks and coordinates changes. The need for a second approval might trace back to several teams writing one shared definition. Verify that relationship before recommending more training or fewer approvals.
+
+Discovery builds a [map of relationships](.github/skills/review-fabric/references/relationships.md). Planning selects a question that could change a decision. Investigation follows the evidence across that map, checks alternatives and records what would change the answer. Use approved research only for questions the repository cannot settle.
+
+For example, a real case in this repository connects all four perspectives.
+
+```mermaid
+flowchart TD
+    W["Worker · agent looking for the next question"] -->|consults| T["Workshop · queue preview"]
+    T -->|reads| P["Work · issue data and selection logic"]
+    F["Factory · previous investigation"] -->|records an answer in| C["Issue comment"]
+    F -->|can leave unchanged| B["Ready status in the issue body"]
+    B --> P
+    C -->|when included in the export| P
+    P -->|suggests a candidate or a hold| W
+```
+
+The [answer on #3](https://github.com/databiker/fabric-native/issues/3#issuecomment-7658611236) and its Ready status told different parts of the story. Check both before assigning work. A comment alone cannot mark an issue complete.
+
 ## Work in stages
 
 Use the same repository and branch for each request. For a later session, supply the saved checkpoint or approved tracker.
@@ -54,16 +75,16 @@ Expect a concise recommendation, reproducible evidence, uncertainty and coverage
 
 Results are inline by default. For a long review, add “Save checkpoints and the report in ../private-review” using an approved private folder outside both checkouts. Only the coordinator writes there. To continue, ask it to resume from that folder at the same repository and branch. [Review state](.github/skills/review-fabric/references/state.md) explains how a new session picks up open questions and handles a changed commit.
 
-When a finding is worth pursuing, ask “Turn F1 into Azure Boards work orders.” The [optional planning format](.github/skills/review-fabric/references/ado-work-orders.md) produces backlog.md and backlog.json. These are proposals. The reviewer never creates tickets.
+When a finding is worth pursuing, ask “Turn F1 into Azure Boards work orders.” The [optional planning format](.github/skills/review-fabric/references/ado-work-orders.md) produces backlog.md and backlog.json. These are proposals. The reviewer never creates Azure Boards work items.
 
 ## Optional tools
 
 For an approved local checkout, run `python -I -B tools/inventory.py ../target-repo` yourself for counts and the largest folders. Use `--scope FOLDER --list` or `--links` for pages of paths or static references. Results describe local files and must be checked against the reviewed commit. See [design notes](docs/design.md) for sources, limitations and how to assess a review on real work.
 
-For a quick eligibility check, use an approved JSON export of issues from **one** repository, including closed issues and the fields number, title, body, state and assignees.
+For a quick eligibility check, use an approved JSON export of issues from **one** repository, including closed issues and the fields number, title, body, state, assignees and comments. Include all comment bodies as an array of objects with a body field, or use zero for a verified empty thread.
 
 ```sh
 python -I -B tools/queue_preview.py --limit 5 < ../private-review/issues.json
 ```
 
-This offline filter returns candidate numbers in ascending order and reasons for holds. It cannot see new comments, verify answers, prioritize by impact or claim an issue. The coordinator rechecks those before dispatch.
+Missing comment history or an Answer heading puts a Ready item on hold for review. Partial exports or other wording can escape this check. This offline filter returns candidate numbers in ascending order and reasons for holds. It cannot see new comments, verify answers, prioritize by impact or claim an issue. The coordinator rechecks those before dispatch.

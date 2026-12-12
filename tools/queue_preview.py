@@ -10,6 +10,20 @@ def field(body, name):
     return values[0].strip() if len(values) == 1 else ''
 
 
+def comment_hold(comments):
+    """A possible answer can pause selection. It never authorizes completion."""
+    if type(comments) is int and comments == 0:
+        return None
+    if not isinstance(comments, list):
+        return 'check comment history'
+    for comment in comments:
+        if not isinstance(comment, dict) or not isinstance(comment.get('body'), str):
+            return 'check comment history'
+        if re.search(r'(?im)^[ \t]*(?:#{1,6}[ \t]+)?(?:\*\*)?answer(?:\*\*)?[ \t]*(?:[:—–-]|$)', comment['body']):
+            return 'reconcile possible answer'
+    return None
+
+
 def preview(rows, limit=1):
     issues = {}
     for row in rows:
@@ -29,6 +43,8 @@ def preview(rows, limit=1):
             reason = stage if stage in ('Later', 'Active', 'Blocked', 'Answered') else 'check stage'
         elif row.get('assignees') != []:
             reason = 'assigned or ownership unknown'
+        elif hold := comment_hold(row.get('comments')):
+            reason = hold
         elif after != 'none' and not re.fullmatch(r'#\d+(?:,\s*#\d+)*', after):
             reason = 'check prerequisites'
         else:
