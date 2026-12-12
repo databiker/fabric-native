@@ -1,6 +1,6 @@
 # Keep issues useful
 
-The coordinator alone may write to an explicitly authorized investigation tracker. Repository access does not authorize posting. Default to private drafts. Keep all work information inside its approved boundary. Never post another repository's internal names, links, evidence or findings to Fabric Native. Use only public repository evidence for public self-review.
+The coordinator alone may write to an explicitly authorized investigation tracker. Repository access does not authorize posting. Default to private drafts. Keep all work information inside its approved boundary. Never post another repository's internal names, links, evidence or findings to The Way We Improve. Use only public repository evidence for public self-review.
 
 Use local IDs for private notes. For GitHub use the investigation template. The title prefix identifies queue items. Stage is Later, Ready, Active, Blocked or Answered. After contains only prerequisites. For an authorized shared run use the tracker's exclusive assignment capability or a single designated coordinator with a verified claim. A comment alone is not a lock. When no safe claim is possible, preview only.
 

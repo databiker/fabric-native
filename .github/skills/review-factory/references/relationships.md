@@ -1,15 +1,20 @@
 # Follow one decision across the system
 
-Use the Worker, Workshop, Work and Factory from The Way We Build as four ways to question the same assignment. Enter anywhere. Follow the evidence when the cause sits elsewhere. Skip irrelevant questions. Never require four reports or a finding in every category.
+Start with whoever depends on the result. Pick only the questions that help explain a real assignment. Keep one connected account, even when the cause sits far from the symptom.
 
-| Perspective | Question to pursue | Evidence to look for |
-| --- | --- | --- |
-| Worker | What can this agent know, decide and verify with its actual tools and permissions? | Available inputs, handoff, observed reads, missing access |
-| Workshop | How does the environment help or mislead the agent? | Entry points, guidance, skills, checks and tool behavior |
-| Work | Why is the product built this way? Which design choice creates or removes steps? | Native definitions, authoritative state, business semantics, producers and consumers |
-| Factory | How is work selected, coordinated, verified and resumed? What does the next worker inherit? | Issues, claims, releases, retries, evidence and feedback |
+| Perspective | Question |
+| --- | --- |
+| Customer | Who depends on this result? |
+| Outcome | What can they do better, and how would we know? |
+| Product | What do they actually use? Would a smaller product serve them? |
+| Work | Which activities are necessary to deliver it? What can disappear? |
+| Method | Which design or process creates those steps? What alternatives protect the same guarantees? |
+| Worker | What can the agent know, decide, do and verify? |
+| Operator | Where does the human engineer set direction, grant authority, judge tradeoffs or handle exceptions? |
+| Workshop | Which tools, instructions, skills and checks shape the worker's choices? |
+| Factory | How do requests, handoffs, verification and feedback improve the next delivery? |
 
-The Work is the thing being built. In Fabric, follow the data, ownership and guarantees through the actual architecture. In a tooling repository, follow the tool's inputs, behavior and outputs. A runbook only describes that design.
+For example, an agent may ask an engineer to find a file or to approve a release. The first interruption may reveal poor navigation. The second may protect a deliberate authority boundary. Check each reason before trying to remove a handoff.
 
 ## Map the smallest useful graph
 

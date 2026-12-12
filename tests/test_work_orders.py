@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import unittest
 
-SKILL = Path(__file__).resolve().parents[1] / '.github/skills/review-fabric'
+SKILL = Path(__file__).resolve().parents[1] / '.github/skills/review-factory'
 GUIDE = (SKILL / 'references/ado-work-orders.md').read_text(encoding='utf8')
 EXAMPLE = json.loads(GUIDE.split('```json')[1].split('```')[0])
 

@@ -2,7 +2,7 @@
 
 After each batch keep a compact checkpoint inline. Write access alone never authorizes saving files.
 
-- Identify the repository, branch, full commit, scope and intended outcome.
+- Identify the repository, branch, full commit, scope, customer and intended outcome. Preserve a baseline and a way to check it again when available.
 - Record the phase, tracker and last history check. Retain search scope, aliases, matched IDs and verified write receipts. Keep only new or changed relationships with evidence status, any revised hypothesis, issue IDs, stage, prerequisites, current claim, next action and unpublished updates. Reconcile with the tracker before every resume.
 - Rank open questions by what could change the decision. Give the next path or search and any access gaps.
 - Keep one row per document with path, judgment and evidence location. Track reviewed, partial, unreadable, pending and excluded paths. Separate this ledger from the short synthesis.

@@ -3,10 +3,11 @@ import argparse
 from collections import Counter, defaultdict
 import json
 import os
+import re
 from pathlib import Path
 
 HOME = Path(__file__).resolve().parents[1]
-SKILL = HOME / '.github/skills/review-fabric/SKILL.md'
+SKILL = HOME / '.github/skills/review-factory/SKILL.md'
 SKIP = {'.git', '.hg', '.svn', 'node_modules', '__pycache__', '.venv', 'venv',
         'dist', 'build', 'runs', '.cache', '.terraform', 'coverage'}
 NAMES = {'.platform':'item', 'shortcuts.metadata.json':'shortcuts',
@@ -14,7 +15,10 @@ NAMES = {'.platform':'item', 'shortcuts.metadata.json':'shortcuts',
          'skill.md':'skill', 'agents.md':'instructions', 'claude.md':'instructions',
          'copilot-instructions.md':'instructions'}
 SUFFIX = {'.tmdl':'TMDL', '.sql':'SQL', '.py':'Python', '.ipynb':'notebook',
-          '.json':'JSON', '.yaml':'YAML', '.yml':'YAML', '.md':'Markdown'}
+          '.json':'JSON', '.yaml':'YAML', '.yml':'YAML', '.md':'Markdown',
+          '.js':'JavaScript', '.jsx':'JavaScript', '.ts':'TypeScript', '.tsx':'TypeScript',
+          '.rs':'Rust', '.go':'Go', '.java':'Java', '.cs':'C#', '.sh':'Shell',
+          '.toml':'TOML', '.html':'HTML', '.css':'CSS', '.rst':'reStructuredText'}
 
 
 def kind(path):
@@ -47,6 +51,7 @@ def inventory(root, scope='.', mode='summary', category=None, offset=0, limit=20
             raise ValueError('Scope is missing, excluded or linked')
     counts, groups, gaps = Counter(), Counter(), Counter()
     ids, models, pending = defaultdict(list), set(), []
+    known = set()
     page, total = [], 0
 
     def emit(row):
@@ -82,13 +87,25 @@ def inventory(root, scope='.', mode='summary', category=None, offset=0, limit=20
             groups[group.parts[0] if len(group.parts)>1 else '.'] += 1
             if mode == 'list' and (not category or k.lower() == category.lower()):
                 emit([k, rel.as_posix()])
-            if mode != 'links' or k not in ('pipeline','report','item'):
+            if mode != 'links':
+                continue
+            known.add(rel.as_posix())
+            markdown = path.suffix.lower() == '.md'
+            if not markdown and k not in ('pipeline','report','item'):
                 continue
             try:
                 if path.stat().st_size > 2*1024*1024:
                     gaps['oversized definitions'] += 1
                     continue
-                obj = json.loads(path.read_text(encoding='utf-8-sig'))
+                content = path.read_text(encoding='utf-8-sig')
+                if markdown:
+                    for dest in re.findall(r'\]\(([^\s)#?]+)(?:[?#][^\s)]*)?\)', content):
+                        if ':' in dest or Path(dest).anchor or '\\' in dest:
+                            continue
+                        key = Path(os.path.normpath(rel.parent/dest)).as_posix()
+                        pending.append((rel, 'document', key))
+                    continue
+                obj = json.loads(content)
                 if k == 'item':
                     item_type = obj.get('metadata', {}).get('type', folder.suffix[1:])
                     if item_type == 'SemanticModel':
@@ -115,7 +132,8 @@ def inventory(root, scope='.', mode='summary', category=None, offset=0, limit=20
                 gaps['unreadable or unsupported definitions'] += 1
 
     for rel, role, key in pending:
-        matches = ids.get(key, []) if role == 'notebook' else ([key] if key in models else [])
+        targets = known if role == 'document' else models
+        matches = ids.get(key, []) if role == 'notebook' else ([key] if key in targets else [])
         emit([rel.as_posix(), role, matches[0] if len(matches)==1 else None])
         if len(matches) != 1:
             gaps['unresolved or ambiguous links'] += 1
@@ -133,7 +151,7 @@ def main():
     action = parser.add_mutually_exclusive_group()
     action.add_argument('--prepare', type=Path, metavar='NEW_FOLDER')
     action.add_argument('--list', action='store_true', help='Page through kind and relative path pairs')
-    action.add_argument('--links', action='store_true', help='Page through local pipeline and report references')
+    action.add_argument('--links', action='store_true', help='Page through relative Markdown, pipeline and report references')
     parser.add_argument('--scope', default='.', help='Relative subdirectory')
     parser.add_argument('--kind', help='Filter --list by kind')
     parser.add_argument('--offset', type=int, default=0)

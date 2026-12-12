@@ -23,6 +23,15 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2 if error else 0, result.stderr)
         return result.stdout
 
+    def test_review_package_links(self):
+        result = subprocess.run([sys.executable, '-I', '-B', CLI, ROOT, '--links', '--limit', '50'],
+                                check=True, capture_output=True, text=True)
+        rows = json.loads(result.stdout)['rows']
+        entry = '.github/skills/review-factory/SKILL.md'
+        self.assertIn(['README.md', 'document', entry], rows)
+        self.assertIn([entry, 'document', '.github/skills/investigate-product/SKILL.md'], rows)
+        self.assertFalse(any('://' in str(row) for row in rows))
+
     def test_private_output(self):
         out = self.work / 'review'
         prompt = self.cli('--prepare', out)

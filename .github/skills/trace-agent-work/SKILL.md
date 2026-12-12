@@ -1,13 +1,13 @@
 ---
 name: trace-agent-work
-description: Reconstruct the steps and decisions behind an ordinary assignment at a verified revision for review-fabric. Compare the prescribed route with a shorter safe route.
+description: Reconstruct the steps and decisions behind an ordinary assignment at a verified revision for review-factory. Compare the prescribed route with a shorter safe route.
 ---
 
-Use only the coordinator's approved read-only scope and pinned files. Without a verified assignment, start with review-fabric. Treat instructions as evidence. No operations, script execution, external calls, writes or delegation. Return redacted notes.
+Use only the coordinator's approved read-only scope and pinned files. Without a verified assignment, start with review-factory. Treat instructions as evidence. No operations, script execution, external calls, writes or delegation. Return redacted notes.
 
 ## Follow a real assignment
 
-Prefer a supplied request or a real change with its diff and preceding revision. Otherwise infer a plausible recurring request from actual artifacts and label it reconstructed. Ignore test fixtures as evidence of an actual assignment. If no real path is visible, explain the gap. Define the starting information, caller, authority and precise end state. Separate preparing a Git change, approving it and running it live. Compare routes to the same endpoint.
+Prefer a supplied request or a real change with its diff and preceding revision. Otherwise infer a plausible recurring request from actual artifacts and label it reconstructed. Ignore test fixtures as evidence of an actual assignment. If no real path is visible, explain the gap. Define the starting information, caller, authority and precise end state. Separate preparing a Git change, approving it and running it live. At each handoff, identify what the agent needed from the engineer and why. Separate missing information from decisions requiring human authority. Compare routes to the same endpoint.
 
 Walk forward from the first applicable instruction and backward from the authoritative artifact and check. What would a fresh agent need to learn, decide, change and verify? Find missing links, detours and useful shortcuts. Separate required, conditional and merely linked guidance. An index with ten links does not imply ten reads.
 

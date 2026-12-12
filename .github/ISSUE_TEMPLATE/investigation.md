@@ -11,7 +11,7 @@ See [Check before adding](../skills/plan-investigations/SKILL.md#check-before-ad
 
 **Question** — What do we want to understand?
 
-**Note** — What did you notice? Why might it matter? What evidence would settle it?
+**Note** — What did you notice, who does it affect and what evidence would change the decision?
 
 Stage: Later
 

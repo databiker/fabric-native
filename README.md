@@ -1,90 +1,44 @@
-# Fabric Native
+# The Way We Improve
 
-Find out what it takes for an agent to deliver a reliable Microsoft Fabric change. Trace an ordinary assignment, challenge the design behind the work, and identify what could be removed without losing a safeguard.
+Point an agent at a repository and ask what would help it deliver a better result for the people who depend on it.
 
-## Start in GitHub Copilot
+[The Way We Build](https://github.com/databiker/the-way-we-build) explains how to build an agent factory. **The Way We Improve** helps an engineer operate and improve one, even when most of the work is still manual.
 
-Open a trusted checkout of Fabric Native in your approved work environment. Keep this repository separate from the one being reviewed. Give the session approved read-only access to the target checkout and its revision metadata. Keep the [skills](.github/skills), [issue template](.github/ISSUE_TEMPLATE/investigation.md) and [reviewer](.github/agents/challenge-finding.agent.md) together under .github. Copying just the entry skill will leave out the investigators.
+## Start with one request
 
-> Use review-fabric to evaluate ../target-repo on branch develop.
+Open this repository in your approved coding environment. Give the agent read-only access to the target repository, its branch metadata and any issue history you want it to consider. In GitHub Copilot, keep the skills, reviewer and issue template together under `.github`.
 
-That's enough for a general review. For a specific decision, add a question.
+> Use review-factory to evaluate ../target-repo on branch develop.
 
-> How many steps does it take an agent to prepare a Git change adding a shortcut? Which steps exist for human navigation? What would break if we removed them?
+The [coordinator](.github/skills/review-factory/SKILL.md) verifies the commit and follows a real assignment. If you know what matters to the customer, add it. If the evidence is thin, the agent should tell you what it cannot establish.
 
-The reviewer needs a verified commit. A branch name in a URL or an unverified folder is insufficient. Use your organization's approved permissions and sandbox. Written instructions alone cannot enforce isolation. No target scripts, live Fabric access, ADO credentials or installations are required for the review.
+> Readers need to decide whether to automate a task. Where does our guide production process lose sight of that decision?
 
-## One assignment, four perspectives
+## What counts as an improvement?
 
-Use the framework from [The Way We Build](https://github.com/databiker/the-way-we-build) to follow one decision. For a shortcut change, ask what the **Worker** can see, which **Workshop** instructions it follows, how the **Work** itself is designed and how the **Factory** checks and coordinates changes. The need for a second approval might trace back to several teams writing one shared definition. Verify that relationship before recommending more training or fewer approvals.
+A reader wants to make a decision. An illustrated guide is the **product**. Making a sound decision is the **outcome**. Researching and explaining the idea is the **work**. The illustration, editorial process and review technique are choices about **method**.
 
-Discovery builds a [map of relationships](.github/skills/review-fabric/references/relationships.md). Planning selects a question that could change a decision. Investigation follows the evidence across that map, checks alternatives and records what would change the answer. Use approved research only for questions the repository cannot settle.
+The engineer is the **operator** who sets the goal and boundaries. The agent is the **worker**. Its instructions, tools and references form the **workshop**. The **factory** connects requests, workers, checks and feedback over time.
 
-For example, a real case in this repository connects all four perspectives.
+Publishing twice as many guides tells us about throughput. To learn whether readers can make better decisions, give a fresh reader a real choice and ask them to explain it. If a shorter explanation works just as well, the best improvement may be to do less.
 
-```mermaid
-flowchart TD
-    W["Worker · agent looking for the next question"] -->|consults| T["Workshop · queue preview"]
-    T -->|reads| P["Work · issue data and selection logic"]
-    F["Factory · previous investigation"] -->|records an answer in| C["Issue comment"]
-    F -->|can leave unchanged| B["Ready status in the issue body"]
-    B --> P
-    C -->|when included in the export| P
-    P -->|suggests a candidate or a hold| W
-```
+Use [these distinctions](.github/skills/review-factory/references/relationships.md) to follow a problem wherever it leads. The repository may produce software, research, analytics, publications or something else.
 
-The [answer on #3](https://github.com/databiker/fabric-native/issues/3#issuecomment-7658611236) and its Ready status told different parts of the story. Check both before assigning work. A comment alone cannot mark an issue complete.
+## Run one phase or continue over time
 
-## Work in stages
-
-Use the same repository and branch for each request. For a later session, supply the saved checkpoint or approved tracker.
-
-| Ask review-fabric to… | What happens |
+| Request | What you get |
 | --- | --- |
-| [Discover](.github/skills/discover-repo/SKILL.md) | Map the repository, ordinary assignments, existing issues, decisions and gaps. Stop before recommending changes. |
-| [Plan investigations](.github/skills/plan-investigations/SKILL.md) | Rank questions. Search open and closed issues, comments and PRs. Reuse a match, add new evidence, link a related question or draft an issue. Stop before executing. |
-| [Preview or run the next investigation](.github/skills/run-investigations/SKILL.md) | Check prerequisites, scope and ownership. Take one ready question, challenge the answer and record it against the same ID. Resume from a checkpoint or request a bounded batch. |
+| [Discover](.github/skills/discover-repo/SKILL.md) | A map of the product, people, work, tools and prior decisions. Unverified connections stay visible. |
+| [Plan investigations](.github/skills/plan-investigations/SKILL.md) | Questions worth answering. Search prior issues before extending, linking or drafting one. |
+| [Run the next investigation](.github/skills/run-investigations/SKILL.md) | Evidence for and against an explanation, what the operator can decide, and what would prove the result improved. |
+| Revisit a finding after a change | Compare the same customer outcome and safeguards before and after. Record a gain, a regression or what is still unknown. |
 
-> Discover and plan only. Use the existing tracker for context. Keep the proposed issues private.
+The agent can [trace a worker's steps](.github/skills/trace-agent-work/SKILL.md), [read the workshop document by document](.github/skills/inspect-workshop/SKILL.md), [question the product and method](.github/skills/investigate-product/SKILL.md) or [look for simpler work](.github/skills/simplify-work/SKILL.md). A [fresh reviewer](.github/agents/challenge-finding.agent.md) challenges consequential findings where supported. Without delegation, the agent labels self-review.
 
-An [investigation](.github/ISSUE_TEMPLATE/investigation.md) starts with a target, question and note. **Later** parks an observation without interrupting the current investigation. **Ready** means a question is worth answering next. **After** lists only genuine prerequisites. A related issue can proceed independently. A finding belongs on its investigation. A new question goes through the same search before it joins the queue.
+## Leave the next worker a useful record
 
-Posting requires an explicit destination and permission. The [tracker rules](.github/skills/review-fabric/references/tracker.md) apply even to follow-ups. Keep private work in its own approved environment. If history is unavailable the coordinator returns drafts for reconciliation. No scheduled worker is installed.
+An [investigation issue](.github/ISSUE_TEMPLATE/investigation.md) needs a target, question and note. Park observations as **Later**. Select **Ready** work only after checking the latest evidence. For example, [an earlier investigation](https://github.com/databiker/the-way-we-improve/issues/3) had an answer in a comment while its body still said Ready. That distinction changed how our queue preview works.
 
-## How questions are investigated
+Reviews return inline by default. To resume across sessions, request [private checkpoints](.github/skills/review-factory/references/state.md) in a folder outside both checkouts. Posting requires an [authorized tracker](.github/skills/review-factory/references/tracker.md). A later request can turn accepted findings into [Azure Boards proposals](.github/skills/review-factory/references/ado-work-orders.md). No background worker, deployments or automatic fixes are enabled.
 
-The active Copilot agent uses [review-fabric](.github/skills/review-fabric/SKILL.md) to choose questions from evidence at that commit. It can use several techniques on the same assignment.
-
-| Question | How it investigates |
-| --- | --- |
-| What does an agent actually have to do? | [Trace agent work](.github/skills/trace-agent-work/SKILL.md) reconstructs the route, counts transitions and compares equivalent outcomes. |
-| Which information changes a decision? | [Inspect workshop](.github/skills/inspect-workshop/SKILL.md) asks why each document exists, follows its links and shows where two readers might take different actions. |
-| What makes those steps necessary? | [Investigate Fabric](.github/skills/investigate-fabric/SKILL.md) follows the underlying design, checks and recovery path. |
-| What could we make simpler? | [Simplify work](.github/skills/simplify-work/SKILL.md) tries removing a step, finishing one small piece, moving a decision to its proper owner, preventing conflicting work or rewriting unclear instructions. |
-| What might disprove the recommendation? | [Challenge finding](.github/agents/challenge-finding.agent.md) independently checks sources and looks for a safeguard the proposed shortcut would lose. |
-
-Questions can lead to other questions. The coordinator keeps the queue small and brings back evidence locations and conclusions. Where delegation is unavailable it works sequentially and labels self-review. A reviewer without access to the pinned files cannot verify a finding.
-
-You can also ask for a narrower review.
-
-> Use simplify-work on this procedure. What could we drop? Whose job is each remaining decision? Show me the first change you would make.
-
-## Results and resuming
-
-Expect a concise recommendation, reproducible evidence, uncertainty and coverage. A documented route is a reconstruction unless a real session trace establishes what happened. A shorter path still needs the same authorization, validation and recovery guarantees.
-
-Results are inline by default. For a long review, add “Save checkpoints and the report in ../private-review” using an approved private folder outside both checkouts. Only the coordinator writes there. To continue, ask it to resume from that folder at the same repository and branch. [Review state](.github/skills/review-fabric/references/state.md) explains how a new session picks up open questions and handles a changed commit.
-
-When a finding is worth pursuing, ask “Turn F1 into Azure Boards work orders.” The [optional planning format](.github/skills/review-fabric/references/ado-work-orders.md) produces backlog.md and backlog.json. These are proposals. The reviewer never creates Azure Boards work items.
-
-## Optional tools
-
-For an approved local checkout, run `python -I -B tools/inventory.py ../target-repo` yourself for counts and the largest folders. Use `--scope FOLDER --list` or `--links` for pages of paths or static references. Results describe local files and must be checked against the reviewed commit. See [design notes](docs/design.md) for sources, limitations and how to assess a review on real work.
-
-For a quick eligibility check, use an approved JSON export of issues from **one** repository, including closed issues and the fields number, title, body, state, assignees and comments. Include all comment bodies as an array of objects with a body field, or use zero for a verified empty thread.
-
-```sh
-python -I -B tools/queue_preview.py --limit 5 < ../private-review/issues.json
-```
-
-Missing comment history or an Answer heading puts a Ready item on hold for review. Partial exports or other wording can escape this check. This offline filter returns candidate numbers in ascending order and reasons for holds. It cannot see new comments, verify answers, prioritize by impact or claim an issue. The coordinator rechecks those before dispatch.
+[Design and optional tools](docs/design.md) · Existing users should replace the old `review-fabric` entry point with `review-factory` and refresh the full package.

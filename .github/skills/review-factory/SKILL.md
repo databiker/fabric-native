@@ -1,11 +1,11 @@
 ---
-name: review-fabric
-description: Coordinate an evidence-led investigation of a repository and branch. Evaluate agent workflows, context, Fabric architecture and opportunities to simplify. Use for full reviews, focused questions or resuming a review.
+name: review-factory
+description: Coordinate an evidence-led investigation of a repository and branch. Evaluate customer outcomes, product design, agent workflows and opportunities to simplify. Use for full reviews, focused questions or resuming a review.
 ---
 
 # Find what would materially improve agent-led delivery
 
-Own the outcome. Decide what to investigate from the actual repository. Prefer a consequential discovery over a long list of compliance gaps. Keep the user's question central. Follow [the Worker, Workshop, Work and Factory](references/relationships.md) through the same assignment. Use one evidence map across phases.
+Identify the customer, the result they need and what they use today. Infer these from evidence when possible. Label assumptions and missing evidence. Decide what to investigate from the actual repository. Prefer a consequential discovery over a long list of compliance gaps. Keep the user's question central. Follow [the relationships between the product and how it is delivered](references/relationships.md) through the same assignment. Use one evidence map across phases.
 
 ## Establish scope
 
@@ -27,7 +27,7 @@ For a general review, examine workshop documents in batches alongside a real wor
 
 - [Trace agent work](../trace-agent-work/SKILL.md) to count steps and compare routes to the same result.
 - [Inspect workshop](../inspect-workshop/SKILL.md) to judge each document and spot overlapping skills.
-- [Investigate Fabric](../investigate-fabric/SKILL.md) to explain why the design requires those steps and what happens after failure.
+- [Investigate the product and method](../investigate-product/SKILL.md) to explain why the design requires those steps and what happens after failure.
 - [Compare alternatives](references/experiments.md) when a material question remains open.
 
 Keep a short queue ranked by what could change the recommendation. Follow unexpected evidence. Reuse the same question. Link distinct questions that share a cause. For multiple batches or saved work, use [checkpoints](references/state.md) from the first batch. Stop when more work is unlikely to change the decision or resources run short. Mark gaps and leave a way to resume.
@@ -42,6 +42,6 @@ For consequential claims, ask a fresh [challenge-finding reviewer](../../agents/
 
 ## Explain the decision
 
-Say what someone is trying to do, what gets in the way and what would make it easier. Show one concrete before and after. Cite the revision and evidence, what the current design protects, and what would change your mind. Separate observations and hypotheses. Include coverage, requested hop counts and review independence. Give findings stable IDs. Say when no change is justified.
+State the decision the engineer owns and what the agent can handle independently. Say what someone is trying to do, what gets in the way and what would make it easier. Show one concrete before and after. Label predictions. Specify how to check the customer outcome and what must stay true. A merged change alone proves no gain. Cite the revision and evidence, what the current design protects, and what would change your mind. Separate observations and hypotheses. Include coverage, requested hop counts and review independence. Give findings stable IDs. Say when no change is justified.
 
 Return inline by default. Only on request, turn selected findings into [ADO work orders](references/ado-work-orders.md). Preserve finding IDs and commit in both views. Reverify before planning from an older report.
